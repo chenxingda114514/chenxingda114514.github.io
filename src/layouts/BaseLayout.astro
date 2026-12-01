@@ -1,0 +1,40 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "Xingda Chen — Portfolio", description = "Research, design, and engineering projects." } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f3f1eb" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a class="wordmark" href="/">XINGDA CHEN<span> / PORTFOLIO</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#about">About</a>
+        <a href="/projects/">Projects</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer wrap">
+      <span>© {new Date().getFullYear()} Xingda Chen</span>
+      <a href="https://www.linkedin.com/in/xingda-chen-aa20b23b2" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+---
+title: Robot Room
+summary: A full-scale, reconfigurable domestic environment that uses lift platforms to support different everyday routines.
+endDate: "2026"
+timeLabel: Long-term project · completed around Fall 2026
+season: autumn
+featuredOrder: 1
+facets:
+  type:
+    - Research system
+  area:
+    - Domestic robotics
+    - Human-robot interaction
+  method:
+    - Mechanical design
+    - Feedback control
+    - Digital fabrication
+    - User research
+tags:
+  - Scissor lifts
+  - Arduino
+  - Human factors
+cover: /media/robot-room/room.jpg
+gallery:
+  - src: /media/robot-room/room.jpg
+    alt: Robot Room lift platforms in a raised configuration.
+  - src: /media/robot-room/mechanism-detail.png
+    alt: Lift mechanism, draw-wire sensors, and control interface.
+---
+
+## The system
+
+Robot Room explores how a full-scale domestic environment can be reconfigured for different everyday activities. Three floor-integrated lift platforms form adjustable surfaces such as tables and seating.
+
+## My contribution
+
+I designed and fabricated the mechanical system, including the scissor mechanisms and load-bearing brackets, and assembled the sensing and control hardware. Because the linear actuators did not provide height feedback, I added draw-wire sensors on both sides of each lift. Arduino control uses separate PID loops for target height and side-to-side synchronization, with an automatic stop when the measured sides drift too far apart.
+
+I also considered human access around the moving platforms. The team adjusted the spacing and sensor placement around seated legroom; I added printed floor cable covers along the walking area.
+
+## Designing for the available tools
+
+The lab did not have the equipment needed to repeatedly make the original welded or machined bracket design. I redesigned the load-bearing bracket as three PETG-CF printed plates. Their flat print orientation and assembled direction were chosen to align the main load with the print paths. The bracket uses a fitted frame slot and a screw-clamped cap; a nylon part separates the steel pivot from the printed bracket.
+
+This describes the design rationale. The bracket has not been characterized with a quantified load test.
+
+## Research context
+
+Earlier work explored user needs for reconfigurable living spaces, manual room-scale co-design, and the technical feasibility of actuated platforms. This project builds on that work with a full-scale prototype and a study of how people configure it for everyday routines.

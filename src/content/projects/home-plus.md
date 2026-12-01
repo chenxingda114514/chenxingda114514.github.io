@@ -1,0 +1,38 @@
+---
+title: Home+
+summary: Hardware development for a mobile table with a robot arm and articulated lamp in a domestic setting.
+featuredOrder: 2
+startDate: 2026-03
+facets:
+  type:
+    - Research prototype
+  area:
+    - Domestic robotics
+    - Human-robot interaction
+  method:
+    - Hardware integration
+    - Feedback control
+    - Digital fabrication
+tags:
+  - Arduino
+  - Servo systems
+  - 3D printing
+milestones:
+  - date: 2026-03
+    title: Hardware rebuild and control feedback
+    detail: Added output-side sensing and reworked the arm’s power and wiring.
+---
+
+## The system
+
+Home+ combines a mobile side table with an articulated arm and lamp, exploring how domestic furniture might also manipulate objects. The prototype was already partly assembled when I joined; its arm did not work reliably and the servo system lacked useful position feedback.
+
+## My contribution
+
+I work mainly on the hardware. I added an AS5600 magnetic encoder at the final output of a geared GoBILDA 2000 Series 5-Turn servo, then used an Arduino PID loop to measure and correct the output angle. This lets the arm move toward a commanded angle and correct its position after a disturbance. The team’s vision system can use the arm for object grasping; I did not develop the vision algorithm.
+
+I also reworked power distribution and filtering to reduce interactions between multiple servos, organized the wiring, and designed a segmented printed shell. Magnetic bases attach the shell sections to the aluminum frame; C-shaped clips hold the covers on so wiring remains accessible during prototyping.
+
+## Current status
+
+The prototype can reach commanded angles and respond to disturbances. Position accuracy, payload, and grasp success have not been measured as project metrics.
