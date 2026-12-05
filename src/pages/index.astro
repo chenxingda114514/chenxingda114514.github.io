@@ -6,15 +6,19 @@ const projects = (await getCollection("projects"))
   .filter((project) => project.data.featuredOrder !== undefined)
   .sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99))
   .slice(0, 3);
+const allProjects = await getCollection("projects");
 ---
 
 <BaseLayout title="Xingda Chen — Human-Centered Design & Engineering">
   <section class="hero wrap">
-    <p class="eyebrow">MECHANICAL ENGINEERING · HUMAN-CENTERED DESIGN · DIGITAL FABRICATION</p>
+    <p class="eyebrow">RESEARCH · DESIGN · MAKING</p>
     <h1>Designing for people.<br /><em>Building with machines.</em></h1>
     <div class="hero-bottom">
       <p class="intro">I’m Xingda Chen, a mechanical engineer and designer exploring human–robot interaction, wearable interfaces, and fabrication. I want to make physical technologies easier to adapt to people.</p>
-      <a class="text-link" href="/projects/">Explore selected work <span>↘</span></a>
+      <div class="hero-actions">
+        <a class="text-link" href="/projects/">Browse the project archive <span>↘</span></a>
+        <span class="archive-note">{allProjects.length} projects · by time and topic</span>
+      </div>
     </div>
     <div class="hero-art" aria-label="Decorative abstract line drawing">
       <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -27,6 +31,11 @@ const projects = (await getCollection("projects"))
     <div class="about-copy">
       <p>I bring mechanical engineering and design together to make interactive systems and interfaces that respond to how people move, work, and share space. My current research interests focus on adaptable wearable robotics and the engineering tools that make personalization more accessible.</p>
       <a class="text-link" href="https://www.linkedin.com/in/xingda-chen-aa20b23b2" target="_blank" rel="noreferrer">Connect on LinkedIn <span>↗</span></a>
+      <div class="about-focus" aria-label="Areas of interest">
+        <div><span>01</span><strong>Human–robot interaction</strong></div>
+        <div><span>02</span><strong>Wearable interfaces</strong></div>
+        <div><span>03</span><strong>Digital fabrication</strong></div>
+      </div>
     </div>
   </section>
 
@@ -37,7 +46,7 @@ const projects = (await getCollection("projects"))
         {projects.map((project) => (
           <a class="project-card" href={`/projects/${project.id}/`}>
             <div class="project-image">
-              {project.data.cover ? <img src={project.data.cover} alt="" loading="lazy" /> : <div class="image-placeholder"><span>{project.data.title.slice(0, 2).toUpperCase()}</span></div>}
+              {project.data.cover ? <img src={project.data.cover} alt="" loading="lazy" /> : <div class="image-placeholder"><span>{project.data.facets.type[0] ?? "PROJECT"}</span><strong>{project.data.title}</strong><small>{project.data.tags.slice(0, 2).join(" · ")}</small></div>}
               <span class="card-arrow">↗</span>
             </div>
             <p class="eyebrow">{project.data.tags.slice(0, 2).join(" / ") || "PROJECT"}</p>

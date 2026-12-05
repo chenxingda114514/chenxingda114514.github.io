@@ -76,7 +76,7 @@ const timelinePosition = (date: string, season?: string) => {
               data-sequence={project.data.sequence ?? ""}>
               <div class="project-media">
                 <div class="project-image">
-                  {previewImages(project).length ? <img src={previewImages(project)[0].src} alt={previewImages(project)[0].alt} loading="lazy" /> : <div class="image-placeholder"><span>{project.data.title.slice(0, 2).toUpperCase()}</span></div>}
+                  {previewImages(project).length ? <img src={previewImages(project)[0].src} alt={previewImages(project)[0].alt} loading="lazy" /> : <div class="image-placeholder"><span>{project.data.facets.type[0] ?? "PROJECT"}</span><strong>{project.data.title}</strong><small>{project.data.tags.slice(0, 2).join(" · ")}</small></div>}
                   <span class="card-arrow" aria-hidden="true">↗</span>
                 </div>
                 {previewImages(project).length > 1 && <div class="project-thumbnails" aria-label={`${previewImages(project).length - 1} more project images`}>{previewImages(project).slice(1).map((image) => <img src={image.src} alt={image.alt} loading="lazy" />)}</div>}
