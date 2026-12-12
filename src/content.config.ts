@@ -19,6 +19,7 @@ const projects = defineCollection({
       method: z.array(z.string()).default([])
     }).default({}),
     tags: z.array(z.string()).default([]),
+    tools: z.array(z.string()).default([]),
     cover: z.string().optional(),
     gallery: z.array(z.object({ src: z.string(), alt: z.string() })).default([]),
     videoEmbed: z.string().url().optional(),

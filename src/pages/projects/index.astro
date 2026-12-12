@@ -6,7 +6,8 @@ const projects = await getCollection("projects");
 const facetGroups = [
   { key: "type", label: "WORK TYPE", values: [...new Set(projects.flatMap((project) => project.data.facets.type))] },
   { key: "area", label: "TOPIC AREA", values: [...new Set(projects.flatMap((project) => project.data.facets.area))] },
-  { key: "method", label: "METHOD / TECH", values: [...new Set(projects.flatMap((project) => project.data.facets.method))] }
+  { key: "method", label: "METHOD / TECH", values: [...new Set(projects.flatMap((project) => project.data.facets.method))] },
+  { key: "tool", label: "SOFTWARE / TOOLS", values: [...new Set(projects.flatMap((project) => project.data.tools))] }
 ].map((group) => ({ ...group, values: group.values.sort((a, b) => a.localeCompare(b)) }));
 const years = [...new Set(projects.map((project) => (project.data.startDate ?? project.data.endDate)?.slice(0, 4)).filter((year): year is string => Boolean(year)))].sort().reverse();
 const groups = new Map<string, typeof projects>();
@@ -32,7 +33,7 @@ const timelinePosition = (date: string, season?: string) => {
 <BaseLayout title="Projects — Xingda Chen" description="Browse projects by time or filter them by category.">
   <section class="page-intro wrap">
     <p class="eyebrow">PROJECT INDEX</p><h1>Follow the work<br /><em>through time.</em></h1>
-    <p class="intro">Browse everything chronologically, or filter by type, topic, and method. Within a group, any selected item matches; across groups, selections combine.</p>
+    <p class="intro">Browse by date, project type, topic, method, or the software and tools used. Combine filters to find projects from more than one angle.</p>
   </section>
 
   <section class="archive-controls wrap" aria-label="Project index controls">
@@ -69,7 +70,7 @@ const timelinePosition = (date: string, season?: string) => {
             return 0;
           }).reverse().map((project) => (
             <a class="project-card timeline-card" href={`/projects/${project.id}/`}
-              data-facets={JSON.stringify(project.data.facets)}
+              data-facets={JSON.stringify({ ...project.data.facets, tool: project.data.tools })}
               data-year={(project.data.startDate ?? project.data.endDate)?.slice(0, 4) ?? ""}
               data-start-date={project.data.startDate ?? project.data.endDate ?? ""}
               data-season={project.data.season ?? ""}
@@ -88,7 +89,8 @@ const timelinePosition = (date: string, season?: string) => {
                 <dl class="project-taxonomy">
                   {project.data.facets.type.length > 0 && <div><dt>TYPE</dt><dd>{project.data.facets.type.join(" · ")}</dd></div>}
                   {project.data.facets.area.length > 0 && <div><dt>TOPICS</dt><dd>{project.data.facets.area.join(" · ")}</dd></div>}
-                  {project.data.facets.method.length > 0 && <div><dt>METHODS & TOOLS</dt><dd>{project.data.facets.method.join(" · ")}</dd></div>}
+                  {project.data.facets.method.length > 0 && <div><dt>METHODS</dt><dd>{project.data.facets.method.join(" · ")}</dd></div>}
+                  {project.data.tools.length > 0 && <div><dt>SOFTWARE & TOOLS</dt><dd>{project.data.tools.join(" · ")}</dd></div>}
                 </dl>
               </div>
             </a>
@@ -115,7 +117,7 @@ const timelinePosition = (date: string, season?: string) => {
   if (orderFilter && params.get("order") === "oldest") orderFilter.value = "oldest";
 
   function applyFilters(updateUrl = true) {
-    const selected = { type: [], area: [], method: [] };
+    const selected = { type: [], area: [], method: [], tool: [] };
     for (const item of checkboxes) {
       if (item.checked && item.dataset.facet) selected[item.dataset.facet].push(item.value);
     }

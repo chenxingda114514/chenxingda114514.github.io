@@ -17,6 +17,10 @@ tags:
   - SketchUp
   - Dremel 3D20
   - Ultimaker Cura
+tools:
+  - SketchUp
+  - Dremel 3D20
+  - Ultimaker Cura
 cover: /media/large-tank/64344aeb9055967380d1118d080f4a57.jpg
 gallery:
   - src: /media/large-tank/64344aeb9055967380d1118d080f4a57.jpg

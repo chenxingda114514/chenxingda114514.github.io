@@ -19,6 +19,11 @@ tags:
   - IMU
   - Arduino
   - BLE
+tools:
+  - Arduino
+  - Load cell
+  - IMU
+  - Bluetooth Low Energy
 ---
 
 ## The study prototype

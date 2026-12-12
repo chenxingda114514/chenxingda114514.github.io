@@ -17,6 +17,11 @@ tags:
   - Arduino
   - Servo systems
   - 3D printing
+tools:
+  - Arduino
+  - PID control
+  - Bambu Lab A1
+  - Fusion 360
 milestones:
   - date: 2026-03
     title: Hardware rebuild and control feedback

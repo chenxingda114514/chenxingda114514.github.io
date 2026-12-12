@@ -17,6 +17,10 @@ tags:
   - SketchUp
   - Dremel 3D20
   - Ultimaker Cura
+tools:
+  - SketchUp
+  - Dremel 3D20
+  - Ultimaker Cura
 cover: /media/mecha/cad-overview.png
 gallery:
   - src: /media/mecha/02ec98811d2fdd5528e326d9497a2960.jpg

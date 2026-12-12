@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const printers = [
+  { year: "2026", name: "Bambu Lab A1", note: "Printed the segmented, removable cable covers for the Home+ prototype.", project: "Home+", href: "/projects/home-plus/" },
+  { year: "2023", name: "Bambu Lab X1C", note: "Printed PLA sensor holders and TPU strap components for the 128-channel sEMG mounting system.", project: "Modular sEMG Wearable Mount", href: "/projects/semg-wearable-mount/" },
+  { year: "2021", name: "Dremel 3D20", note: "Used for early personal FDM projects, from a first small tank to later multi-part models.", project: "3D-printed models", href: "/projects/small-tank/" }
+];
+
+const skillGroups = [
+  { title: "CAD & 3D", items: ["SolidWorks", "Fusion 360", "SketchUp", "Blender"] },
+  { title: "Graphics & animation", items: ["Illustrator", "Photoshop", "Adobe Animate", "After Effects"] },
+  { title: "Programming & research", items: ["C / C++ / C#", "MATLAB", "R", "JavaScript", "LaTeX", "Arduino", "BLE", "PID control", "IMU & load-cell sensing"] },
+  { title: "Fabrication", items: ["FDM 3D printing", "Print setup & calibration", "Manual and CNC machining", "Gas, arc & MIG welding"] }
+];
+
+const links: Record<string, { label: string; href: string }[]> = {
+  "SolidWorks": [{ label: "sEMG Wearable Mount", href: "/projects/semg-wearable-mount/" }],
+  "Fusion 360": [{ label: "Home+", href: "/projects/home-plus/" }],
+  "SketchUp": ["small-tank", "large-tank", "type99a-tank", "articulated-mecha"].map((id) => ({ label: id.replaceAll("-", " "), href: `/projects/${id}/` })),
+  "Arduino": ["Robot Room", "Home+", "LUMI"].map((name, i) => ({ label: name, href: ["/projects/robot-room/", "/projects/home-plus/", "/projects/lumi/"][i] }))
+};
+---
+
+<BaseLayout title="Tools & Skills — Xingda Chen" description="A timeline of 3D printers and an index of software, fabrication, and technical skills.">
+  <section class="page-intro wrap tools-intro">
+    <p class="eyebrow">TOOLS & SKILLS</p>
+    <h1>What I use<br /><em>to make things.</em></h1>
+    <p class="intro">An evolving index of machines, software, and methods connected to my projects. Skill entries are listed without proficiency ratings; project links show where I have documented using them.</p>
+  </section>
+
+  <section class="tools-section wrap" id="printers">
+    <div class="tools-section-heading"><p class="eyebrow">01 / 3D PRINTER TIMELINE</p><h2>Machines I’ve printed with.</h2></div>
+    <div class="printer-timeline">
+      {printers.map((printer) => <article class="printer-entry">
+        <p class="printer-year">{printer.year}</p>
+        <div><h3>{printer.name}</h3><p>{printer.note}</p><a href={printer.href}>{printer.project} ↗</a></div>
+      </article>)}
+    </div>
+  </section>
+
+  <section class="tools-section wrap" id="skills">
+    <div class="tools-section-heading"><p class="eyebrow">02 / SKILLS INDEX</p><h2>Software, tools & methods.</h2></div>
+    <div class="skill-groups">
+      {skillGroups.map((group) => <section class="skill-group">
+        <h3>{group.title}</h3>
+        <ul>{group.items.map((item) => <li><span>{item}</span>{links[item]?.map((link) => <a href={link.href}>{link.label} ↗</a>)}</li>)}</ul>
+      </section>)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tools-intro{padding-bottom:52px}
+  .tools-intro h1{font-size:clamp(54px,7vw,88px)}
+  .tools-section{border-top:1px solid var(--line);padding-block:58px 72px}
+  .tools-section-heading{display:grid;grid-template-columns:32% 1fr;align-items:start;margin-bottom:34px}
+  .tools-section-heading .eyebrow{font-size:13px;color:#4c544d}
+  .tools-section-heading h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;margin:0}
+  .printer-timeline{max-width:820px;margin-left:32%}
+  .printer-entry{display:grid;grid-template-columns:100px 1fr;gap:24px;border-top:1px solid var(--line);padding:22px 0}
+  .printer-year{margin:3px 0;color:#71813e;font:16px var(--mono)}
+  .printer-entry h3{font-size:24px;letter-spacing:-.04em;margin:0 0 7px}
+  .printer-entry p{font-size:16px;line-height:1.55;color:#454d46;margin:0 0 8px}
+  .printer-entry a,.skill-group li a{font:13px var(--mono);color:#526221;text-decoration:underline;text-underline-offset:3px}
+  .skill-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .skill-group{background:#faf9f5;border:1px solid #d4d6ce;border-radius:8px;padding:24px}
+  .skill-group h3{font-size:21px;letter-spacing:-.03em;margin:0 0 14px}
+  .skill-group ul{list-style:none;padding:0;margin:0}
+  .skill-group li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-top:1px solid #e0e1da;padding:11px 0;font-size:15px}
+  .skill-group li span{min-width:145px}
+  @media(max-width:700px){.tools-intro{padding-block:60px 42px}.tools-section{padding-block:42px 52px}.tools-section-heading{grid-template-columns:1fr;gap:12px}.printer-timeline{margin-left:0}.printer-entry{grid-template-columns:62px 1fr;gap:16px}.skill-groups{grid-template-columns:1fr}.skill-group{padding:19px}.skill-group li span{min-width:125px}}
+</style>

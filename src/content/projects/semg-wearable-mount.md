@@ -19,6 +19,9 @@ tags:
   - PLA
   - TPU
   - SolidWorks
+tools:
+  - SolidWorks
+  - Bambu Lab X1C
 ---
 
 ## The problem

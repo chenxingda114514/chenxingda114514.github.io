@@ -20,6 +20,11 @@ tags:
   - Scissor lifts
   - Arduino
   - Human factors
+tools:
+  - Arduino
+  - PID control
+  - Draw-wire sensors
+  - Digital fabrication
 cover: /media/robot-room/room.jpg
 gallery:
   - src: /media/robot-room/room.jpg
