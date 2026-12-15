@@ -1,6 +1,7 @@
 ---
 title: Type 99A Custom Tank Model
 summary: A detailed FDM model developed from a tank reference, with separately printed surface details and a removable, rotating magnetic turret.
+status: Completed
 startDate: "2022"
 facets:
   type:

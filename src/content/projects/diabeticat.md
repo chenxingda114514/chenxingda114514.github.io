@@ -1,6 +1,7 @@
 ---
 title: DiabetiCAT
 summary: Published animal biosensing research on feline urine glucose sensing and hydration monitoring.
+status: Completed
 startDate: "2025"
 facets:
   type:

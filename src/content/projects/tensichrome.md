@@ -1,7 +1,8 @@
 ---
 title: TensiChrome
 summary: A published design-space study of mechanochromic interfaces using hologram films.
-startDate: "2026"
+status: Completed
+timeLabel: Project date pending · published 2026
 facets:
   type:
     - Publication

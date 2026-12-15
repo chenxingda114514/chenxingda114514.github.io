@@ -7,6 +7,13 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    status: z.enum(["Completed", "Tested prototype", "Ongoing", "Concept", "Needs details"]).default("Needs details"),
+    interests: z.array(z.string()).default([]),
+    role: z.string().optional(),
+    team: z.string().optional(),
+    challenge: z.string().optional(),
+    testing: z.string().optional(),
+    evidence: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     featuredOrder: z.number().optional(),
     startDate: z.string().regex(/^\d{4}(-\d{2})?$/).optional(),
     timeLabel: z.string().optional(),

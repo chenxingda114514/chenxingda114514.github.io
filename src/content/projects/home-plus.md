@@ -1,6 +1,12 @@
 ---
 title: Home+
 summary: Hardware development for a mobile table with a robot arm and articulated lamp in a domestic setting.
+status: Ongoing
+interests: [Human-robot interaction, Domestic robotics, Feedback control]
+role: Hardware integration, output-side angle sensing, Arduino control, power and wiring improvements, and a removable printed cable cover.
+team: Architectural Robotics Lab, Cornell; collaborative prototype project.
+challenge: Improve reliable arm motion despite gearbox backlash, limited output feedback, and interactions among multiple servos.
+testing: Prototype reaches commanded angles and responds to disturbances. Position accuracy, payload, and grasp success have not been measured.
 featuredOrder: 2
 startDate: 2026-03
 facets:

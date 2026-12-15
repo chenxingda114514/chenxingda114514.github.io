@@ -1,67 +1,105 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-const projects = (await getCollection("projects"))
-  .filter((project) => project.data.featuredOrder !== undefined)
-  .sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99))
-  .slice(0, 3);
-const allProjects = await getCollection("projects");
+const projects = await getCollection("projects");
+const byId = (id: string) => projects.find(p => p.id === id)!;
+const room = byId("robot-room");
+const work = [
+  ["home-plus","Control","Where should I measure the motion?","Gearbox play meant the motor command couldn’t tell me the arm’s final angle. I put an encoder on the output shaft and used that measurement to correct the joint."],
+  ["semg-wearable-mount","Wearable sensing","How do you keep 128 sensors in order?","I designed holders that snap onto flexible straps. Researchers could group sensors by body region and keep each group together between sessions."],
+  ["powerwheel","Mechanical design","What would make an e-bike conversion easier to install?","I led a five-person team exploring a friction drive. We tested roller surfaces and chose a rear mount to limit the effect on steering."],
+  ["tremor-simulator","Wearable haptics","How can you tug on a finger while still letting it bend?","I proposed moving five servo modules from a glove to the wrist. I built a cable mechanism that varies the pull while spring-loaded reels take up slack as the fingers move."]
+];
+const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].map(byId);
 ---
-
-<BaseLayout title="Xingda Chen — Human-Centered Design & Engineering">
-  <section class="hero wrap">
-    <p class="eyebrow">RESEARCH · DESIGN · MAKING</p>
-    <h1>Designing for people.<br /><em>Building with machines.</em></h1>
-    <div class="hero-bottom">
-      <p class="intro">I’m Xingda Chen, a mechanical engineer and designer exploring human–robot interaction, wearable interfaces, and fabrication. I want to make physical technologies easier to adapt to people.</p>
-      <div class="hero-actions">
-        <a class="text-link" href="/projects/">Browse the project archive <span>↘</span></a>
-        <span class="archive-note">{allProjects.length} projects · by time and topic</span>
+<BaseLayout title="Xingda Chen — Robotics, Engineering & Design" description="I build robots and study how people use them. Explore my work at Cornell, engineering projects at UC Davis, and research interests in wearable robotics.">
+  <div class="home wrap">
+    <section class="opening">
+      <div class="identity">
+        <p class="stamp">Xingda Chen / Cornell University</p>
+        <h1>Building robots.<br/><em>Studying how people use them.</em></h1>
+        <p>I’m a master’s student in Human Environment Relations at Cornell. I studied mechanical engineering and design at UC Davis. Now I build robotic systems and study the choices people make when they use them.</p>
+        <div class="actions"><a class="solid" href="/projects/robot-room/">View Robot Room ↗</a><a href="#research">Research interests ↓</a></div>
       </div>
-    </div>
-    <div class="hero-art" aria-label="Decorative abstract line drawing">
-      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-      <div class="orb"></div><span class="art-label">FORM / FUNCTION / PEOPLE</span>
-    </div>
-  </section>
-
-  <section class="section wrap" id="about">
-    <div class="section-heading"><p class="eyebrow">01 / ABOUT</p><h2>Human-centered tool making.</h2></div>
-    <div class="about-copy">
-      <p>I bring mechanical engineering and design together to make interactive systems and interfaces that respond to how people move, work, and share space. My current research interests focus on adaptable wearable robotics and the engineering tools that make personalization more accessible.</p>
-      <a class="text-link" href="https://www.linkedin.com/in/xingda-chen-aa20b23b2" target="_blank" rel="noreferrer">Connect on LinkedIn <span>↗</span></a>
-      <div class="about-focus" aria-label="Areas of interest">
-        <div><span>01</span><strong>Human–robot interaction</strong></div>
-        <div><span>02</span><strong>Wearable interfaces</strong></div>
-        <div><span>03</span><strong>Digital fabrication</strong></div>
+      <a class="feature" href="/projects/robot-room/">
+        <img src={room.data.cover} alt={room.data.gallery[0].alt} fetchpriority="high"/>
+        <div><span class="stamp">01 / Architectural Robotics Lab</span><h2>Robot Room ↗</h2>
+        <p>I built the scissor lifts under three adjustable platforms, added height feedback and helped run a study with 40 participants.</p></div>
+      </a>
+    </section>
+    <section class="story" id="selected-work">
+      <div><p class="stamp">Inside Robot Room</p><h2>Why leave the room as it is?</h2></div>
+      <div><p>A height log can tell us that a platform stayed still. But what would moving it involve? Imagine clearing a table, interrupting a task or asking someone else to move.</p>
+      <p>I interviewed participants and compared their explanations with the height logs to understand why they chose a particular configuration.</p>
+      <div class="actions"><a href="/projects/robot-room/#my-contribution">How the lifts work ↗</a><a href="/media/robot-room/robot-room-study-overview.html">Study presentation ↗</a></div></div>
+    </section>
+    <section id="capabilities" class="block">
+      <div class="bar"><h2>Selected work</h2><a href="/projects/">All {projects.length} projects ↗</a></div>
+      {work.map(([id,area,question,answer],i)=><a class="case" href={`/projects/${id}/`}><div><span class="stamp">0{i+2} / {area}</span><h3>{byId(id).data.title}</h3></div><div><strong>{question}</strong><p>{answer}</p></div><b aria-hidden="true">↗</b></a>)}
+    </section>
+    <section class="story vision" id="research">
+      <div><p class="stamp">Research interests / Fall 2027 PhD</p><h2>What happens when the walk ends?</h2></div>
+      <div><p>I want to develop powered exoskeletons for everyday movement. A device that helps someone walk also has to work when they climb stairs, sit down or change pace.</p>
+      <p>I’m interested in how springs and motors can share the work of ankle assistance. When should a mechanism return stored energy, and when should a controller get out of the way?</p>
+      <p>I’d like to measure energy use alongside effort, comfort and how people adapt to the device over time.</p></div>
+    </section>
+    <section class="block" id="life">
+      <div class="bar"><h2>Life in Layers</h2><a href="/life/">Explore the timeline ↗</a></div>
+      <div class="path">
+        <a href="/life/?route=Maker+Journey"><span class="stamp">2021 / Making</span><strong>From sketches to moving joints ↗</strong></a>
+        <a href="/life/?route=Engineering+Journey"><span class="stamp">2023–25 / Engineering</span><strong>From printed parts to working systems ↗</strong></a>
+        <a href="/life/?route=Research+Journey"><span class="stamp">2025–26 / Research</span><strong>From building to observing use ↗</strong></a>
       </div>
-    </div>
-  </section>
-
-  <section class="section wrap" id="selected-work">
-    <div class="section-heading"><p class="eyebrow">02 / SELECTED WORK</p><a class="text-link" href="/projects/">All projects <span>↗</span></a></div>
-    {projects.length ? (
-      <div class="project-grid">
-        {projects.map((project) => (
-          <a class="project-card" href={`/projects/${project.id}/`}>
-            <div class="project-image">
-              {project.data.cover ? <img src={project.data.cover} alt="" loading="lazy" /> : <div class="image-placeholder"><span>{project.data.facets.type[0] ?? "PROJECT"}</span><strong>{project.data.title}</strong><small>{project.data.tags.slice(0, 2).join(" · ")}</small></div>}
-              <span class="card-arrow">↗</span>
-            </div>
-            <p class="eyebrow">{project.data.tags.slice(0, 2).join(" / ") || "PROJECT"}</p>
-            <h3>{project.data.title}</h3>
-            <p class="card-summary">{project.data.summary}</p>
-          </a>
-        ))}
-      </div>
-    ) : (
-      <div class="empty-state"><span>✳</span><p>Your first project goes here.</p><small>Duplicate <code>templates/project.md</code> into <code>src/content/projects/</code> to publish it.</small></div>
-    )}
-  </section>
-
-  <section class="contact wrap" id="contact">
-    <p class="eyebrow">03 / GET IN TOUCH</p><h2>Have a good question<br />or a curious project?</h2>
-    <a class="text-link" href="https://www.linkedin.com/in/xingda-chen-aa20b23b2" target="_blank" rel="noreferrer">Find me on LinkedIn <span>↗</span></a>
-  </section>
+      <div class="actions"><a href="/tools/#skills">Skills and project examples ↗</a><a href="/tools/#printers">My 3D printer history ↗</a></div>
+    </section>
+    <section class="block" id="personal-builds">
+      <div class="bar"><h2>Things I make for fun</h2><a href="/projects/?type=Personal+fabrication">All personal builds ↗</a></div>
+      <p class="short">I grew up loving Transformers. When I sketch a mecha, I still find myself working out where the joints go, how the armor clears them and which way each piece should sit on the print bed.</p>
+      <div class="builds">{builds.map(p=><a href={`/projects/${p.id}/`}><img loading="lazy" src={p.data.gallery[0].src} alt={p.data.gallery[0].alt}/>{p.data.title} ↗</a>)}</div>
+    </section>
+    <section class="story" id="contact">
+      <div><p class="stamp">About & contact</p><h2>Xingda Chen</h2><div class="actions"><a class="solid" href="https://www.linkedin.com/in/xingda-chen-aa20b23b2">Connect on LinkedIn ↗</a></div></div>
+      <div><p>My mother, a physician, taught me anatomy. I remember learning that even the way a tendon attaches can vary from person to person. That’s one reason I’m curious about how a machine can fit different bodies.</p>
+      <p><strong>Cornell University · Expected 2027</strong><br/>M.S. Human Environment Relations</p><p><strong>UC Davis · 2025</strong><br/>B.S. Mechanical Engineering · B.A. Design</p></div>
+    </section>
+  </div>
 </BaseLayout>
+<style>
+.home{--accent:#b83417}.home a{color:inherit;text-decoration:none}.home p{font-size:clamp(16px,1.35vw,19px);line-height:1.6;margin:0;max-width:64ch}.home p+p{margin-top:16px}.home .stamp{font:500 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.opening,.story{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:6%;padding-block:clamp(34px,5vw,74px)}
+.identity .stamp{display:inline-block;background:var(--signal-alt);padding:6px 10px}.home h1,.home h2,.home h3{font-weight:800;letter-spacing:-.055em;line-height:1.04;margin:0}.home h1{font-size:clamp(46px,5vw,74px);margin:20px 0 24px}.home em{color:var(--accent);font-style:normal}.home h2{font-size:clamp(32px,3.5vw,52px)}.home h3{font-size:clamp(22px,2vw,30px);margin-top:9px}
+.actions,.bar{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}.actions{margin-top:22px}.actions a,.bar a{font-size:15px;font-weight:700;border-bottom:2px solid;padding-block:7px}.actions .solid{background:var(--ink);color:white;padding:14px 18px;border:0}.actions a:hover,.bar a:hover,.builds a:hover{color:var(--accent)}.actions .solid:hover,.path a:hover{background:var(--signal-alt);color:var(--ink)}
+.feature{display:block;border:2px solid;box-shadow:8px 8px var(--signal);transition:transform .16s}.feature:hover{transform:translate(-3px,-3px)}.feature img{width:100%;display:block;height:auto}.feature div{padding:20px;background:#fffdf6}.feature h2{margin:6px 0 10px;font-size:34px}.feature p,.case p{font-size:16px}
+.story,.block{border-top:2px solid;padding-block:clamp(36px,5vw,72px)}.story{align-items:start}.story h2{margin-top:12px}.vision{background:var(--ink);color:var(--paper);padding-inline:5%}.vision h2{color:var(--signal-alt)}.bar{justify-content:space-between;margin-bottom:28px}.case{display:grid;grid-template-columns:34% 1fr 32px;gap:4%;padding:24px 8px;border-top:1px solid var(--line)}.case strong{font-size:18px}.case p{margin-top:6px}.case b{font-size:26px}.case:hover{background:#fffdf6;box-shadow:inset 4px 0 var(--signal)}.case:hover h3{color:var(--accent)}
+.path,.builds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.path a{display:grid;gap:20px;border:1px solid;padding:20px}.path strong{font-size:21px;line-height:1.25}.builds{grid-template-columns:repeat(4,1fr);margin-top:24px}.builds img{display:block;width:100%;aspect-ratio:1.15;object-fit:cover;margin-bottom:10px}.builds a{font-weight:700}.home a:active{transform:translateY(2px)}
+@media(max-width:850px){.opening,.story,.path{grid-template-columns:1fr;gap:24px}.home h1{font-size:clamp(38px,8vw,60px);margin:14px 0}.opening{padding-top:24px}.actions{gap:8px 16px;margin-top:16px}.actions a{font-size:14px}.actions .solid{padding:12px}.feature div{padding:14px}.case{grid-template-columns:1fr 22px;gap:14px}.case>div+div{grid-row:2;grid-column:1/-1}.case b{grid-area:1/2}.builds{grid-template-columns:1fr 1fr}.path a{gap:8px}.home .stamp{font-size:11px}.bar{margin-bottom:18px}.identity p:not(.stamp){line-height:1.45}}
+/* A shared diagonal runs from the opening label through the research panel. */
+.identity .stamp{margin:12px 0 4px;padding-inline:18px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.opening .feature{position:relative;isolation:isolate;background:#fffdf6;box-shadow:none;border:0}
+.opening .feature::before{content:"";position:absolute;inset:-8px -7px -10px 5px;background:var(--signal);transform:rotate(3deg);z-index:-1;transition:transform .22s ease}
+.opening .feature img{border:2px solid var(--ink)}
+.opening .feature div{position:relative;border:2px solid var(--ink);border-top:0}
+.opening .feature:hover::before{transform:rotate(-2deg)}
+.opening .feature:active{transform:translate(3px,3px)}
+.home .solid{padding-inline:24px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.home .solid:focus-visible{clip-path:none}
+.bar h2::before,.case b::before{content:"";display:inline-block;background:var(--signal);width:.25em;height:.8em;transform:skew(-22deg);margin:0 .36em 0 .18em}
+.case b{position:relative;isolation:isolate;align-self:start;text-align:center}
+.case b::before{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:-1;background:var(--signal-alt);transform:skew(-14deg) scaleY(0);transition:transform .16s}
+.case:is(:hover,:focus-visible) b::before{transform:skew(-14deg) scaleY(1)}
+.story.vision{background:transparent;isolation:isolate;position:relative;border:0;margin-block:22px}
+.story.vision::before,.story.vision::after{content:"";position:absolute;inset:0;background:var(--ink);transform:skewY(-2deg);z-index:-1}
+.story.vision::after{inset:0 0 auto auto;width:32%;height:12px;background:var(--signal);transform-origin:right;transform:skew(-23deg,-2deg) translateY(-28px)}
+.vision+.block{border-top:0}
+.path a{border:0;background:#fffdf6;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-inline:28px}
+.path a:is(:hover,:focus-visible){background:var(--signal-alt)}
+.builds a img{margin-bottom:16px;transition:box-shadow .2s}
+.builds a:is(:hover,:focus-visible) img{box-shadow:5px 5px var(--signal)}
+@media(max-width:850px){
+  .opening .feature{margin:8px 9px 6px 4px}
+  .opening .feature::before{transform:rotate(2deg);right:-4px}
+  .story.vision::after{transform:skew(-23deg,-2deg) translateY(-15px)}
+  .home .actions .solid{padding-inline:18px}
+  .path a{padding-inline:24px}
+}
+</style>

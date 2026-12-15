@@ -1,0 +1,64 @@
+<section class="mechanism" aria-labelledby="mechanism-title">
+  <h2 id="mechanism-title">One cable, two kinds of motion</h2>
+  <div class="pair">
+    <figure>
+      <video controls playsinline muted preload="none" poster="/media/tremor-simulator/module.jpg" src="/media/tremor-simulator/module.mp4" aria-label="Open tensioner and cable moving across the wrist"></video>
+      <figcaption><b>01 / Inside one module</b>Follow the thin line from the open housing to the finger. Around 6 seconds, watch how the line follows the hand as the wrist bends.</figcaption>
+    </figure>
+    <figure>
+      <video controls playsinline muted preload="none" poster="/media/tremor-simulator/assembly.jpg" src="/media/tremor-simulator/assembly.mp4" aria-label="Five wrist modules and finger attachments"></video>
+      <figcaption><b>02 / On the hand</b>At 3–5 seconds, look for the small hooks on the finger loops. The thin cables carry the pull. The colored wires connect the servos to the electronics.</figcaption>
+    </figure>
+  </div>
+  <div class="demo">
+    <div>
+      <svg viewBox="0 0 400 205" role="img" aria-label="A servo arm pushes a cable between two fixed guides, lengthening its path from the reel to the finger.">
+        <g fill="#171916" font-size="15" font-weight="700">
+          <text x="10" y="29">Spring reel</text><text x="200" y="29" text-anchor="middle">Fixed guides</text><text x="389" y="29" text-anchor="end">Finger</text>
+          <text x="163" y="190">Servo pivot</text>
+        </g>
+        <path d="M148 35 L114 60 M252 35 L286 60" stroke="#737568"/>
+        <path d="M40 74 H366" stroke="#97998b" stroke-dasharray="5 4" stroke-width="2"/>
+        <circle cx="40" cy="74" r="23" fill="#d5df4f" stroke="black" stroke-width="3"/>
+        <circle cx="40" cy="74" r="10" fill="none" stroke="black" stroke-width="3"/>
+        <g fill="#171916"><circle cx="115" cy="67" r="7"/><circle cx="285" cy="67" r="7"/></g>
+        <path d="M365 57 v34" stroke="#171916" stroke-width="11" stroke-linecap="round"/>
+        <path id="pull-line" d="M63 74 H115 L223 104 L285 74 H360" stroke="#171916" stroke-width="3" fill="none"/>
+        <line id="arm" x1="145" y1="184" x2="223" y2="97" stroke="#ed532e" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="145" cy="184" r="6" fill="#171916"/>
+        <circle id="rod" cx="223" cy="97" r="7" fill="#ed532e" stroke="black" stroke-width="2"/>
+      </svg>
+      <label for="servo-angle">Move the servo arm</label>
+      <input id="servo-angle" type="range" min="0" max="65" value="42"/>
+      <div class="ends"><span>Less deflection</span><span>More deflection</span></div>
+    </div>
+    <div><h3>What changes the pull?</h3>
+      <p>Slide the control to swing the orange rod. It pushes the cable away from the dashed path between the two guides. The longer route draws more cable from the reel.</p>
+      <p>The servo repeats this motion to vary the pull. The spring reel lets cable out and takes up slack as the wearer moves.</p>
+      <small>Conceptual side view of one module. The finger endpoint stays fixed here to isolate the cable path. The diagram shows no measured forces or timing.</small>
+    </div>
+  </div>
+  <a href="#project-photos">Inspect the attachments and straps ↓</a>
+</section>
+<script>
+  const slider = document.querySelector<HTMLInputElement>("#servo-angle");
+  if (slider) {
+    const update = () => {
+      const angle = slider.valueAsNumber * Math.PI / 180;
+      const x = 145 + 117 * Math.sin(angle);
+      const y = 184 - 117 * Math.cos(angle);
+      for (const [id, horizontal, vertical] of [["arm","x2","y2"],["rod","cx","cy"]]) {
+        const part = document.getElementById(id);
+        part?.setAttribute(horizontal,String(x));
+        part?.setAttribute(vertical,String(y));
+      }
+      document.getElementById("pull-line")?.setAttribute("d",`M63 74 H115 L${x} ${y+7} L285 74 H360`);
+    };
+    slider.addEventListener("input", update);
+    update();
+  }
+</script>
+<style>
+.mechanism{border-top:2px solid;padding:24px 0}.mechanism h2{font-size:clamp(27px,4vw,44px);letter-spacing:-.045em;margin:0 0 22px}.pair,.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}figure{margin:0}video{display:block;width:100%;aspect-ratio:16/9;background:#171916}figcaption,.demo p{font-size:16px;line-height:1.55}figcaption b{display:block;margin:14px 0 5px;font-size:19px}.demo{margin:26px 0 16px;padding:clamp(12px,3vw,32px);background:#fffdf6;border-left:7px solid var(--signal);align-items:center;gap:5%}.demo h3{font-size:26px;margin:0}.demo svg{display:block;width:100%}.demo label{font-weight:700;display:block;margin-top:10px}input{display:block;width:100%;margin:0;accent-color:#b63417;height:42px}.ends{display:flex;justify-content:space-between;font-size:13px}small{font-size:14px;line-height:1.5;color:#51564c}.mechanism a{color:inherit;font-weight:700;text-underline-offset:4px}
+@media(max-width:760px){.pair,.demo{grid-template-columns:1fr;gap:24px}}
+</style>

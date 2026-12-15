@@ -1,6 +1,7 @@
 ---
 title: First Small Tank Model
 summary: An early 3D printing project that exposed the support and cleanup costs of printing complex shapes directly.
+status: Completed
 startDate: "2021"
 sequence: 1
 facets:

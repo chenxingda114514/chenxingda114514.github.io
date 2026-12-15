@@ -1,0 +1,331 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import archive from "../data/life-in-layers.json";
+
+const projects = await getCollection("projects");
+const historyStart = 2018;
+const historyEnd = 2028;
+const tracks = ["Education", "Research", "Engineering", "Design", "Equipment", "Skills & Methods", "Personal Life", "Ideas & Vision"];
+const projectRecords = projects.flatMap((project) => {
+  const d = project.data;
+  const types = d.facets.type.join(" ").toLowerCase();
+  const areas = [...d.facets.area, ...d.interests].join(" ").toLowerCase();
+  const personal = types.includes("personal fabrication");
+  const research = types.includes("research") || types.includes("publication") || areas.includes("human-robot") || areas.includes("wearable") || areas.includes("research");
+  const engineering = personal || /engineering|robot|prototype|tool|system|mechanical|mobility|haptics/i.test(`${types} ${areas}`);
+  const design = /design|human-centered|human factors|interaction|domestic/i.test(areas);
+  const primaryTrack = personal ? "Personal Life" : types.includes("concept") ? "Ideas & Vision" : research ? "Research" : engineering ? "Engineering" : design ? "Design" : "Engineering";
+  const categories = [
+    ...(research ? ["Research Journey"] : []),
+    ...(engineering ? ["Engineering Journey"] : []),
+    ...(design ? ["Design Journey"] : []),
+    ...(personal ? ["Maker Journey", "Personal Journey"] : []),
+    ...(d.startDate?.startsWith("2025") || d.startDate?.startsWith("2026") ? ["Academic Journey"] : [])
+  ];
+  return [{
+    id: project.id, type: "Project", track: primaryTrack, title: d.title, startDate: d.startDate, endDate: d.endDate ?? (d.status === "Ongoing" ? String(new Date().getFullYear()) : undefined),
+    datePrecision: d.startDate?.length === 7 || d.endDate?.length === 7 ? "month" : d.startDate ? "year" : "unknown",
+    status: d.status, summary: d.summary, categories, tags: [...d.tags, ...d.interests], tools: d.tools,
+    href: `/projects/${project.id}/`, cover: d.cover ?? d.gallery[0]?.src,
+    role: d.role, team: d.team, challenge: d.challenge, testing: d.testing,
+    milestones: d.milestones, gallery: d.gallery, relatedProjects: [], externalUrl: d.externalUrl,
+    sequence: d.sequence
+  }];
+});
+const printers = new Set(archive.records.filter((item) => item.type === "Equipment").map((item) => item.title.toLowerCase()));
+const skillEvidence = new Map<string, typeof projects>();
+for (const project of projects) {
+  const labels = [...project.data.facets.method, ...project.data.tools.filter((item) => !printers.has(item.toLowerCase()))];
+  for (const label of new Set(labels)) skillEvidence.set(label, [...(skillEvidence.get(label) ?? []), project]);
+}
+const specificSkills = [...skillEvidence.entries()].map(([title, evidence]) => {
+  const dates = evidence.flatMap((project) => [project.data.startDate, project.data.endDate ?? (project.data.status === "Ongoing" ? String(new Date().getFullYear()) : undefined)].filter(Boolean) as string[]).sort();
+  const earliest = dates[0];
+  const latest = dates.at(-1);
+  const categories = [...new Set(evidence.flatMap((project) => {
+    const personal = project.data.facets.type.some((type) => type.toLowerCase().includes("personal fabrication"));
+    return ["Engineering Journey", "Research Journey", ...(personal ? ["Maker Journey", "Personal Journey"] : [])];
+  }))];
+  return {
+    id: `skill-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`,
+    type: "Skill", track: "Skills & Methods", title,
+    startDate: earliest?.slice(0, 7), endDate: latest?.slice(0, 7),
+    datePrecision: earliest?.length === 7 || latest?.length === 7 ? "month" : earliest ? "year" : "unknown",
+    status: "Evidence-linked use", summary: `Recorded in ${evidence.length} project ${evidence.length === 1 ? "record" : "records"}. This shows documented use, not a proficiency rating.`,
+    categories, tags: ["Documented use"], relatedProjects: evidence.map((project) => project.id), zoom: "detail"
+  };
+});
+const records = [...archive.records, ...projectRecords, ...specificSkills];
+const recordData = records.reduce((result, record) => {
+  result[record.id] = record;
+  return result;
+}, {} as Record<string, (typeof records)[number]>);
+const initialYear = new Date().getFullYear();
+---
+
+<BaseLayout title="Life in Layers — Xingda Chen" description="Explore a connected, multi-track timeline of Xingda Chen’s education, research, engineering projects, tools, skills, and interests.">
+  <section class="page-intro wrap life-intro">
+    <p class="eyebrow">LIFE IN LAYERS / A PERSONAL ARCHIVE</p>
+    <h1>Life in <strong>Layers</strong></h1>
+    <p class="intro">Choose a path, then select a year or a project to explore it.</p>
+    <div class="life-stats" aria-label="Archive contents"><span><strong>{projects.length}</strong> project records</span><span><strong>{archive.records.filter((item) => item.type === "Equipment").length}</strong> equipment records</span><span><strong>{archive.records.filter((item) => item.type === "Skill").length + specificSkills.length}</strong> evidence-linked skills & methods</span></div>
+  </section>
+
+  <section class="life-controls wrap" aria-label="Timeline controls">
+    <div class="route-row" role="group" aria-label="Explore by interest">
+      <span class="eyebrow">EXPLORE A PATH</span>
+      <button type="button" data-route="">Everything</button>
+      <button type="button" data-route="Academic Journey">Academic</button>
+      <button type="button" data-route="Research Journey">Research</button>
+      <button type="button" data-route="Engineering Journey">Engineering</button>
+      <button type="button" data-route="Design Journey">Design</button>
+      <button type="button" data-route="Maker Journey">Maker</button>
+      <button type="button" data-route="Personal Journey">Personal</button>
+    </div>
+    <div class="control-row">
+      <label class="search-control"><span class="eyebrow">FIND AN ITEM</span><input type="search" id="life-search" placeholder="Project, tool, skill, topic…" autocomplete="off" /></label>
+      <fieldset class="zoom-control"><legend class="eyebrow">TIME SCALE</legend><div><button type="button" data-level="overview">Life</button><button type="button" data-level="year">Years</button><button type="button" data-level="detail">Details</button></div></fieldset>
+      <button type="button" class="reset-view">Reset view</button>
+      <button type="button" class="relation-toggle" aria-pressed="false">Explore connections</button>
+    </div>
+    <p class="life-count" aria-live="polite"></p>
+    <div class="search-hits" hidden></div>
+  </section>
+
+  <section class="timeline-shell wrap" aria-label="Multi-track personal timeline">
+    <div class="timeline-scroller" tabindex="0" aria-label="Scrollable timeline. Use left and right arrow keys to move through time.">
+      <div class="timeline-axis"><div class="axis-title"><span class="eyebrow">TRACK / TIME</span><small>2018—2027+</small></div><div class="axis-years">{Array.from({ length: historyEnd - historyStart }, (_, i) => historyStart + i).map((year) => <button type="button" data-jump-year={year}>{year}</button>)}<button type="button" data-jump-year="pending">DATE<br />TBC</button></div></div>
+      {tracks.map((track, trackIndex) => {
+        const inTrack = records.filter((record) => record.track === track);
+        const dated = inTrack.filter((record) => record.startDate || record.endDate).sort((a, b) => (a.startDate ?? a.endDate ?? "9999").localeCompare(b.startDate ?? b.endDate ?? "9999"));
+        const pending = inTrack.filter((record) => !record.startDate && !record.endDate);
+        return <section class="life-track" data-track={track}>
+          <button class="track-heading" type="button" aria-expanded="true"><span class="track-number">{String(trackIndex + 1).padStart(2, "0")}</span><span>{track}</span><span class="track-total">{inTrack.length}</span><span class="track-chevron">−</span></button>
+          <div class="track-content">
+            <div class="track-lane" style={`--year-count:${historyEnd - historyStart};`}>
+              {dated.map((record) => {
+                const startYear = Number((record.startDate ?? record.endDate).slice(0, 4));
+                const endYear = Number((record.endDate ?? record.startDate).slice(0, 4));
+                const start = Math.max(historyStart, Math.min(historyEnd, startYear));
+                const end = Math.max(start + 1, Math.min(historyEnd + 1, endYear + 1));
+                const future = record.status?.toLowerCase().includes("future") || record.status === "Concept";
+                return <button type="button" class:list={["life-item", `kind-${record.type.toLowerCase().replaceAll(" ", "-")}`, { "is-future": future, "is-range": endYear > startYear, "has-image": "cover" in record && record.cover }]} style={`--start:${start - historyStart + 1};--end:${end - historyStart + 1};`} data-record-id={record.id} data-min-level={"zoom" in record ? record.zoom : "overview"} data-year={startYear} data-end-year={endYear} data-route-tags={record.categories.join("|")} data-search-text={`${record.title} ${record.summary} ${record.tags.join(" ")} ${"tools" in record ? record.tools.join(" ") : ""}`.toLowerCase()}>
+                  <span class="item-date">{record.startDate ?? "DATE TBC"}{record.endDate && record.endDate !== record.startDate ? ` — ${record.endDate}` : ""}{record.datePrecision === "approximate" ? " · approx." : ""}</span>
+                  <strong>{record.title}</strong>
+                  <span class="item-kind">{record.type}{record.status ? ` · ${record.status}` : ""}</span>
+                  {"cover" in record && record.cover && <img src={record.cover} alt="" loading="lazy" />}
+                  <span class="item-summary">{record.summary}</span>
+                  {record.type === "Project" && record.categories.length > 1 && <span class="index-count">INDEXED THROUGH {record.categories.length} ROUTES</span>}
+                  {record.type === "Project" && <span class="item-lenses">{record.categories.map((category) => <i>{category.replace(" Journey", "")}</i>)}</span>}
+                  {"sequence" in record && record.sequence && <span class="sequence">BUILD {String(record.sequence).padStart(2, "0")}</span>}
+                </button>;
+              })}
+              {Array.from({ length: historyEnd - historyStart }, (_, i) => <span class="year-rule" style={`--year:${i + 1};`} aria-hidden="true"></span>)}
+            </div>
+            {pending.length > 0 && <div class="pending-shelf"><span class="pending-label">DATE TO CONFIRM</span>{pending.map((record) => <button type="button" class="pending-item" data-record-id={record.id} data-min-level={"zoom" in record ? record.zoom : "overview"} data-route-tags={record.categories.join("|")} data-search-text={`${record.title} ${record.summary} ${record.tags.join(" ")}`.toLowerCase()}><strong>{record.title}</strong><span>{record.type} · {record.status}</span></button>)}</div>}
+          </div>
+        </section>;
+      })}
+    </div>
+    <div class="timeline-overview" aria-label="Timeline overview navigator"><span class="eyebrow">OVERVIEW NAVIGATOR</span><div class="overview-years">{Array.from({ length: historyEnd - historyStart }, (_, i) => historyStart + i).map((year) => <button type="button" data-jump-year={year} aria-label={`Jump to ${year}`}>{year}</button>)}<button type="button" data-jump-year="pending" aria-label="Jump to records with dates to confirm">TBC</button></div><small>Choose a year to bring it into view.</small></div>
+    <p class="empty-state" hidden>No records match. Clear the route or search to restore the full view.</p>
+  </section>
+
+  <dialog class="record-dialog" aria-labelledby="record-title">
+    <button class="dialog-close" type="button" aria-label="Close record details">×</button>
+    <div class="dialog-content"></div>
+  </dialog>
+  <script type="application/json" id="life-record-data" set:html={JSON.stringify(recordData).replaceAll("<", "\\u003c")}></script>
+</BaseLayout>
+
+<script>
+  type LifeRecord = { id: string; title: string; type: string; track: string; startDate?: string; endDate?: string; datePrecision?: string; status?: string; summary: string; categories: string[]; tags: string[]; tools?: string[]; href?: string; cover?: string; role?: string; team?: string; challenge?: string; testing?: string; milestones?: { date: string; title: string; detail?: string }[]; gallery?: { src: string; alt: string }[]; relatedProjects?: string[]; externalUrl?: string };
+  const dataNode = document.querySelector<HTMLScriptElement>("#life-record-data");
+  const recordData = JSON.parse(dataNode?.textContent ?? "{}") as Record<string, LifeRecord>;
+  const safe = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+  const records = [...document.querySelectorAll<HTMLElement>("[data-record-id]")];
+  const routes = [...document.querySelectorAll<HTMLButtonElement>("[data-route]")];
+  const search = document.querySelector<HTMLInputElement>("#life-search");
+  const count = document.querySelector<HTMLElement>(".life-count");
+  const empty = document.querySelector<HTMLElement>(".empty-state");
+  const dialog = document.querySelector<HTMLDialogElement>(".record-dialog");
+  const detail = dialog?.querySelector<HTMLElement>(".dialog-content");
+  const params = new URLSearchParams(location.search);
+  let activeRoute = params.get("route") ?? "";
+  let connectionFocus = "";
+  const level = params.get("level") ?? "overview";
+  document.documentElement.dataset.lifeLevel = ["overview", "year", "detail"].includes(level) ? level : "overview";
+  document.documentElement.classList.add("js-life");
+
+  function stateUrl() {
+    const next = new URLSearchParams();
+    if (activeRoute) next.set("route", activeRoute);
+    if (search?.value.trim()) next.set("q", search.value.trim());
+    if (document.documentElement.dataset.lifeLevel !== "overview") next.set("level", document.documentElement.dataset.lifeLevel ?? "overview");
+    history.replaceState({}, "", `${location.pathname}${next.size ? `?${next}` : ""}`);
+  }
+  function setLevel(next: string, preserveYear = true) {
+    const scroller = document.querySelector<HTMLElement>(".timeline-scroller");
+    const railWidth = scroller?.querySelector<HTMLElement>(".track-heading")?.getBoundingClientRect().width ?? (window.innerWidth < 760 ? 104 : 170);
+    const oldWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--year-col")) || 92;
+    const year = scroller ? Math.min(2027, Math.max(2018, 2018 + Math.floor(Math.max(0, scroller.scrollLeft) / oldWidth))) : 2018;
+    document.documentElement.dataset.lifeLevel = next;
+    if (preserveYear && scroller) {
+      requestAnimationFrame(() => {
+        const width = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--year-col")) || 92;
+        scroller.scrollTo({ left: (year - 2018) * width, behavior: "smooth" });
+      });
+    }
+  }
+  function filter() {
+    const query = (search?.value ?? "").trim().toLowerCase();
+    let visible = 0;
+    records.forEach((item) => {
+      const routeTags = (item.dataset.routeTags ?? "").split("|");
+      const routeMatch = !activeRoute || routeTags.includes(activeRoute);
+      const queryMatch = !query || (item.dataset.searchText ?? "").includes(query);
+      const zoomMatch = Boolean(query) || item.dataset.minLevel !== "detail" || document.documentElement.dataset.lifeLevel === "detail";
+      const linkedIds = connectionFocus ? Object.values(recordData).filter((record) => record.relatedProjects?.includes(connectionFocus)).map((record) => record.id) : [];
+      const focusedRecord = !connectionFocus || item.dataset.recordId === connectionFocus || recordData[connectionFocus]?.relatedProjects?.includes(item.dataset.recordId ?? "") || linkedIds.includes(item.dataset.recordId ?? "");
+      item.hidden = !(routeMatch && queryMatch && zoomMatch && focusedRecord);
+      if (!item.hidden) visible++;
+      item.classList.toggle("is-connected", Boolean(connectionFocus && focusedRecord && item.dataset.recordId !== connectionFocus));
+      item.classList.toggle("is-dimmed", Boolean(connectionFocus && !focusedRecord));
+    });
+    document.querySelectorAll<HTMLElement>(".life-track").forEach((track) => {
+      const trackItems = [...track.querySelectorAll<HTMLElement>("[data-record-id]")];
+      const shownCount = trackItems.filter((item) => !item.hidden).length;
+      track.hidden = shownCount === 0;
+      const total = track.querySelector<HTMLElement>(".track-total"); if (total) total.textContent = String(shownCount);
+      const shelf = track.querySelector<HTMLElement>(".pending-shelf");
+      if (shelf) shelf.hidden = ![...shelf.querySelectorAll<HTMLElement>("[data-record-id]")].some((item) => !item.hidden);
+    });
+    [...document.querySelectorAll<HTMLElement>(".life-track")].filter((track) => !track.hidden).forEach((track, index) => {
+      const number = track.querySelector<HTMLElement>(".track-number");
+      if (number) number.textContent = String(index + 1).padStart(2, "0");
+    });
+    if (count) count.textContent = `${visible} ${visible === 1 ? "record" : "records"} shown`;
+    const hits = document.querySelector<HTMLElement>(".search-hits");
+    if (hits) {
+      hits.replaceChildren();
+      hits.hidden = !query || !visible;
+      if (query) for (const item of records.filter(item => !item.hidden)) {
+        const id = item.dataset.recordId ?? "";
+        const result = document.createElement("button");
+        result.type = "button";
+        result.textContent = recordData[id].title + " ↗";
+        result.addEventListener("click", () => openRecord(id));
+        hits.append(result);
+      }
+    }
+    if (empty) empty.hidden = visible > 0;
+    routes.forEach((button) => button.setAttribute("aria-pressed", String((button.dataset.route ?? "") === activeRoute)));
+    stateUrl();
+  }
+  function openRecord(id: string) {
+    const record = recordData[id]; if (!record || !detail || !dialog) return;
+    const date = [record.startDate ?? "Date to confirm", record.endDate && record.endDate !== record.startDate ? record.endDate : ""].filter(Boolean).join(" — ");
+    const relatedIds = new Set([...(record.relatedProjects ?? []), ...Object.values(recordData).filter((item) => item.relatedProjects?.includes(id)).map((item) => item.id)]);
+    relatedIds.delete(id);
+    const related = [...relatedIds].map((key) => recordData[key]).filter(Boolean);
+    const sourceLinks = related.map((item) => `<button type="button" data-open-record="${safe(item.id)}">${safe(item.title)} ↗</button>`).join("");
+    const photo = record.cover ? `<img class="dialog-cover" src="${safe(record.cover)}" alt="Evidence for ${safe(record.title)}">` : "";
+    const gallery = (record.gallery ?? []).filter((image) => image.src !== record.cover).map((image) => `<img src="${safe(image.src)}" alt="${safe(image.alt)}" loading="lazy">`).join("");
+    const milestones = (record.milestones ?? []).map((event) => `<li><time>${safe(event.date)}</time><span><strong>${safe(event.title)}</strong>${event.detail ? `<small>${safe(event.detail)}</small>` : ""}</span></li>`).join("");
+    const badges = [...new Set([record.type, record.status, record.datePrecision === "approximate" ? "Approximate date" : "", ...record.categories, ...(record.tags ?? [])].filter(Boolean))].map((tag) => `<span>${safe(tag)}</span>`).join("");
+    const fields = [["MY ROLE", record.role], ["TEAM / CONTEXT", record.team], ["CHALLENGE", record.challenge], ["TESTING & LIMITS", record.testing], ["TOOLS", record.tools?.join(" · ")]].filter(([, value]) => value).map(([label, value]) => `<p><b>${safe(label)}</b><span>${safe(value)}</span></p>`).join("");
+    detail.innerHTML = `${photo}<p class="eyebrow">${safe(record.track.toUpperCase())} / ${safe(date)}</p><h2 id="record-title">${safe(record.title)}</h2><p class="dialog-summary">${safe(record.summary)}</p>${fields ? `<div class="dialog-fields">${fields}</div>` : ""}${milestones ? `<h3>Milestones</h3><ol class="milestones">${milestones}</ol>` : ""}${gallery ? `<div class="dialog-gallery">${gallery}</div>` : ""}<div class="dialog-tags">${badges}</div>${sourceLinks ? `<section class="dialog-related"><h3>Connected records</h3>${sourceLinks}</section>` : ""}${record.href ? `<a class="dialog-primary" href="${safe(record.href)}">Open full project record ↗</a>` : ""}${record.externalUrl ? `<a class="dialog-primary" href="${safe(record.externalUrl)}" target="_blank" rel="noreferrer">Open publication ↗</a>` : ""}`;
+    detail.querySelectorAll<HTMLButtonElement>("[data-open-record]").forEach((button) => button.addEventListener("click", () => {
+      const target = button.dataset.openRecord ?? "";
+      activeRoute = ""; connectionFocus = target;
+      if (search) search.value = "";
+      if (relationButton) { relationButton.setAttribute("aria-pressed", "true"); relationButton.textContent = "Select a record to trace links"; }
+      filter(); openRecord(target);
+    }));
+    if (!dialog.open) dialog.showModal();
+  }
+  routes.forEach((button) => button.addEventListener("click", () => { activeRoute = button.dataset.route ?? ""; connectionFocus = ""; filter(); }));
+  search?.addEventListener("input", filter);
+  search && (search.value = params.get("q") ?? "");
+  records.forEach((item) => item.addEventListener("click", () => {
+    const id = item.dataset.recordId ?? "";
+    if (document.querySelector(".relation-toggle")?.getAttribute("aria-pressed") === "true") {
+      connectionFocus = connectionFocus === id ? "" : id; filter();
+    }
+    openRecord(id);
+  }));
+  document.querySelectorAll<HTMLButtonElement>(".track-heading").forEach((button) => button.addEventListener("click", () => {
+    const expanded = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(expanded));
+    const content = button.parentElement?.querySelector<HTMLElement>(".track-content"); if (content) content.hidden = !expanded;
+    const icon = button.querySelector<HTMLElement>(".track-chevron"); if (icon) icon.textContent = expanded ? "−" : "+";
+  }));
+  document.querySelectorAll<HTMLButtonElement>("[data-level]").forEach((button) => button.addEventListener("click", () => {
+    setLevel(button.dataset.level ?? "overview");
+    document.querySelectorAll<HTMLButtonElement>("[data-level]").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+    filter();
+  }));
+  const relationButton = document.querySelector<HTMLButtonElement>(".relation-toggle");
+  relationButton?.addEventListener("click", () => {
+    const on = relationButton.getAttribute("aria-pressed") !== "true";
+    relationButton.setAttribute("aria-pressed", String(on));
+    relationButton.textContent = on ? "Select a record to trace links" : "Explore connections";
+    if (!on) connectionFocus = "";
+    filter();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-jump-year]").forEach((button) => button.addEventListener("click", () => {
+    const year = button.dataset.jumpYear ?? "";
+    const scroller = document.querySelector<HTMLElement>(".timeline-scroller");
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      const target = year === "pending" ? scroller?.querySelector<HTMLElement>(".pending-shelf") : scroller?.querySelector<HTMLElement>(`[data-year="${year}"]:not([hidden])`);
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else if (year === "pending") {
+      const shelf = scroller?.querySelector<HTMLElement>(".pending-shelf");
+      if (shelf && scroller) { const a = shelf.getBoundingClientRect(), b = scroller.getBoundingClientRect(); scroller.scrollTo({ left: scroller.scrollLeft + a.left - b.left, top: scroller.scrollTop + a.top - b.top, behavior: "smooth" }); }
+    } else {
+      const column = scroller?.querySelector<HTMLButtonElement>(`.axis-years [data-jump-year="${year}"]`);
+      if (column && scroller) { const a = column.getBoundingClientRect(), b = scroller.getBoundingClientRect(); scroller.scrollTo({ left: scroller.scrollLeft + a.left - b.left, top: 0, behavior: "smooth" }); }
+    }
+    document.querySelectorAll("[data-jump-year]").forEach((other) => other.classList.toggle("is-current", (other as HTMLElement).dataset.jumpYear === year));
+  }));
+  document.querySelector(".reset-view")?.addEventListener("click", () => {
+    activeRoute = ""; connectionFocus = ""; if (search) search.value = "";
+    setLevel("overview", false);
+    document.querySelectorAll<HTMLButtonElement>("[data-level]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.level === "overview")));
+    document.querySelectorAll<HTMLButtonElement>(".track-heading").forEach((button) => { button.setAttribute("aria-expanded", "true"); const c = button.parentElement?.querySelector<HTMLElement>(".track-content"); if (c) c.hidden = false; });
+    relationButton?.setAttribute("aria-pressed", "false"); if (relationButton) relationButton.textContent = "Explore connections";
+    filter(); document.querySelector<HTMLElement>(".timeline-scroller")?.scrollTo({ left: 0, top: 0, behavior: "smooth" }); document.querySelector(".timeline-shell")?.scrollIntoView({ behavior: "smooth" });
+  });
+  dialog?.querySelector(".dialog-close")?.addEventListener("click", () => dialog.close());
+  dialog?.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.target === document.querySelector(".timeline-scroller") && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault(); document.querySelector<HTMLElement>(".timeline-scroller")?.scrollBy({ left: event.key === "ArrowRight" ? 320 : -320, behavior: "smooth" });
+    }
+    if (event.key === "Escape" && dialog?.open) dialog.close();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-level]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.level === document.documentElement.dataset.lifeLevel)));
+  if (["overview", "year", "detail"].includes(params.get("level") ?? "")) document.documentElement.dataset.lifeLevel = params.get("level") ?? "overview";
+  filter();
+</script>
+
+<style>
+  .life-intro h1 strong{font-weight:800}.life-intro .intro{max-width:720px}.life-stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px;font:12px var(--mono);color:var(--muted)}.life-stats strong{font:700 22px var(--sans);color:var(--ink);margin-right:5px}
+  .life-controls{padding:18px 0 20px;border-block:2px solid var(--ink);display:grid;gap:18px}.route-row,.control-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.route-row>.eyebrow{margin:0 12px 0 0}.route-row button,.zoom-control button,.reset-view,.relation-toggle{border:1px solid var(--ink);background:transparent;color:var(--ink);min-height:40px;padding:8px 12px;font:11px var(--mono);cursor:pointer;transition:background .15s,transform .15s}.route-row button:hover,.zoom-control button:hover,.reset-view:hover,.relation-toggle:hover{background:var(--signal-alt);transform:translateY(-2px)}.route-row button[aria-pressed=true],.zoom-control button[aria-pressed=true],.relation-toggle[aria-pressed=true]{background:var(--signal);box-shadow:2px 2px 0 var(--ink)}.search-control{display:flex;align-items:center;gap:10px;margin-right:auto}.search-control input{width:min(330px,40vw);min-height:40px;border:1px solid var(--ink);padding:8px 11px;font:13px var(--sans);background:#fffdf6}.zoom-control{border:0;margin:0;padding:0}.zoom-control legend{margin-bottom:4px}.zoom-control div{display:flex}.zoom-control button{min-height:35px}.zoom-control button+button{border-left:0}.life-count{margin:0;font:11px var(--mono);color:var(--muted)}
+  .timeline-shell{padding-block:24px 70px}.timeline-axis{display:grid;grid-template-columns:170px 1fr;border-block:1px solid var(--ink);position:sticky;top:0;z-index:4;background:var(--paper);min-width:max-content}.axis-title{position:sticky;left:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:9px;border-right:1px solid var(--ink);background:var(--paper)}.axis-title small{font:10px var(--mono);color:var(--muted)}.axis-years,.overview-years{display:grid;grid-template-columns:repeat(11,var(--year-col,110px))}.axis-years button,.overview-years button{border:0;border-right:1px solid #c7c6bc;background:transparent;text-align:left;padding:9px 6px;font:11px var(--mono);cursor:pointer}.axis-years button:last-child,.overview-years button:last-child{background:var(--signal-alt);font-size:9px}.axis-years button:hover,.axis-years button.is-current,.overview-years button:hover,.overview-years button.is-current{background:var(--signal)}
+  .timeline-scroller{overflow:auto;overscroll-behavior:contain;max-height:76vh;border-bottom:2px solid var(--ink);scrollbar-color:var(--signal) #deddd4}.life-track{display:grid;grid-template-columns:170px minmax(max-content,1fr);border-bottom:1px solid #b8b7ad;min-width:max-content}.life-track[hidden]{display:none}.track-heading{position:sticky;left:0;z-index:3;display:grid;grid-template-columns:27px 1fr 24px 12px;align-items:center;gap:7px;text-align:left;border:0;border-right:1px solid var(--ink);background:#e8e6dc;padding:14px 9px;font:700 12px var(--sans);cursor:pointer}.track-heading:hover{background:var(--signal-alt)}.track-heading[aria-expanded=false]{border-bottom:0}.track-number,.track-total,.track-chevron{font:10px var(--mono);color:var(--muted)}.track-content{min-width:0}.track-lane{position:relative;display:grid;grid-template-columns:repeat(10,var(--year-col,110px));grid-auto-rows:minmax(88px,auto);grid-auto-flow:row dense;gap:8px 0;padding:8px 0}.life-item{grid-column:var(--start)/var(--end);grid-row:auto;z-index:1;align-self:stretch;justify-self:stretch;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;margin:2px 3px;padding:9px 10px 10px;border:1px solid var(--ink);border-left:5px solid var(--signal);background:#fffdf6;color:var(--ink);cursor:pointer;overflow:hidden;transition:transform .16s,box-shadow .16s,opacity .16s,background .16s}.life-item.kind-project{border-left-color:#ed5b35}.life-item.kind-equipment{border-left-color:#2a7890}.life-item.kind-skill{border-left-color:#65742d}.life-item.kind-education{border-left-color:#7056a0}.life-item.kind-research-topic,.life-item.is-future{border-left-color:#b23e29;border-style:dashed}.life-item:hover,.life-item:focus-visible{transform:translateY(-3px);box-shadow:3px 3px 0 var(--ink);z-index:2}.life-item:focus-visible{outline:3px solid var(--signal);outline-offset:2px}.life-item[hidden]{display:none}.life-item.is-connected{background:#e8efbd;outline:2px solid var(--signal);outline-offset:-2px}.life-item.is-dimmed{opacity:.22}.item-date{font:9px var(--mono);color:#56594d;text-transform:uppercase;letter-spacing:.02em}.life-item strong{font:700 12px/1.2 var(--sans);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.item-kind{font:9px var(--mono);color:#50554a;line-height:1.25}.index-count{display:none;font:8px var(--mono);letter-spacing:.03em;color:#58604b}.item-lenses{display:none;flex-wrap:wrap;gap:4px}.item-lenses i{font:8px var(--mono);font-style:normal;color:#44483e;border-bottom:1px solid #c9c8be;padding-bottom:2px}.item-summary{display:none;font:12px/1.4 var(--sans);color:#4f514b}.life-item img{display:none;width:100%;height:72px;object-fit:cover}.sequence{font:9px var(--mono);padding:3px 5px;background:var(--signal-alt);margin-top:auto}.year-rule{grid-row:1/-1;grid-column:var(--year);border-left:1px solid #d5d3c9;z-index:0;pointer-events:none}.pending-shelf{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;padding:9px 10px 12px;border-top:1px dashed #98998e;background:#efeee8}.pending-shelf[hidden],.pending-item[hidden]{display:none}.pending-label{font:9px var(--mono);color:var(--muted);align-self:center;margin-right:6px}.pending-item{display:flex;flex-direction:column;gap:4px;max-width:260px;text-align:left;padding:8px 10px;border:1px dashed #6e7066;background:#fffdf6;cursor:pointer}.pending-item:hover{background:var(--signal-alt)}.pending-item strong{font:700 12px var(--sans)}.pending-item span{font:9px var(--mono);color:var(--muted)}.timeline-overview{display:grid;grid-template-columns:170px 1fr auto;align-items:center;margin-top:14px;border:1px solid var(--ink);background:#eeece3}.timeline-overview>.eyebrow{padding:12px}.overview-years{grid-template-columns:repeat(11,minmax(40px,1fr))}.overview-years button{padding:9px 3px;text-align:center;font-size:9px}.timeline-overview small{padding:0 10px;font:9px var(--mono);color:var(--muted)}.empty-state{padding:20px;border:1px dashed var(--ink);font:13px var(--sans)}.empty-state[hidden]{display:none}
+  .record-dialog{width:min(820px,calc(100vw - 28px));max-height:min(88vh,900px);padding:0;border:2px solid var(--ink);background:#fffdf6;color:var(--ink);box-shadow:8px 8px 0 var(--ink)}.record-dialog::backdrop{background:#18201dcc;backdrop-filter:blur(2px)}.dialog-close{position:sticky;float:right;top:8px;margin:8px 8px -42px 0;width:34px;height:34px;border:1px solid var(--ink);background:var(--signal-alt);font-size:22px;cursor:pointer;z-index:2}.dialog-content{padding:30px;overflow:auto;max-height:88vh}.dialog-content .eyebrow{font:10px var(--mono);margin:0 42px 10px 0}.dialog-content h2{font:800 clamp(27px,5vw,46px)/1.05 var(--sans);letter-spacing:-.05em;margin:0 40px 14px 0}.dialog-summary{max-width:680px;font:16px/1.6 var(--sans);color:#3e443d}.dialog-cover{width:100%;max-height:330px;object-fit:cover;margin:-30px -30px 24px;width:calc(100% + 60px)}.dialog-fields{border-top:1px solid #b9b8ae;margin-top:22px}.dialog-fields p{display:grid;grid-template-columns:130px 1fr;gap:12px;border-bottom:1px solid #d8d7cf;padding:12px 0;margin:0;font:14px/1.5 var(--sans)}.dialog-fields b{font:10px var(--mono)}.dialog-content h3{font:700 18px var(--sans);margin:22px 0 9px}.milestones{list-style:none;padding:0}.milestones li{display:grid;grid-template-columns:85px 1fr;gap:12px;padding:10px 0;border-top:1px solid #d8d7cf;font:13px var(--sans)}.milestones time{font:10px var(--mono)}.milestones small{display:block;color:var(--muted);margin-top:5px}.dialog-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:18px}.dialog-gallery img{width:100%;height:140px;object-fit:cover}.dialog-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.dialog-tags span{border:1px solid #a3a49b;padding:5px 8px;font:9px var(--mono)}.dialog-related{padding-top:12px;border-top:1px solid #c8c7be;margin-top:20px}.dialog-related button{display:inline-block;margin:0 12px 9px 0;padding:3px 0;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);font:12px var(--mono);cursor:pointer}.dialog-related button:hover{color:#687616}.dialog-primary{display:inline-block;margin-top:18px;padding:12px 15px;background:var(--ink);color:var(--paper);font:11px var(--mono);text-decoration:none}.dialog-primary:hover{background:var(--signal);color:var(--ink)}
+  :global(html[data-life-level="overview"]){--year-col:92px}:global(html[data-life-level="year"]){--year-col:205px}:global(html[data-life-level="detail"]){--year-col:340px}:global(html[data-life-level="year"]) .item-summary,:global(html[data-life-level="detail"]) .item-summary{display:block}:global(html[data-life-level="overview"]) .index-count{display:block}:global(html[data-life-level="year"]) .item-lenses,:global(html[data-life-level="detail"]) .item-lenses{display:flex}:global(html[data-life-level="year"]) .life-item,:global(html[data-life-level="detail"]) .life-item{min-height:142px}:global(html[data-life-level="detail"]) .life-item{min-height:225px;padding:13px}:global(html[data-life-level="detail"]) .life-item img{display:block}:global(html[data-life-level="detail"]) .life-item strong{font-size:15px}:global(html[data-life-level="detail"]) .item-date,:global(html[data-life-level="year"]) .item-date{font-size:10px}
+  @media(max-width:760px){.life-intro h1{font-size:clamp(42px,11vw,66px)}.life-stats{gap:12px}.life-controls{position:static}.route-row{gap:6px}.route-row>.eyebrow{width:100%}.route-row button{min-height:36px;padding:7px 9px;font-size:10px}.control-row{display:grid;grid-template-columns:1fr 1fr;align-items:end}.search-control{grid-column:1/-1;display:grid;gap:5px}.search-control input{width:100%}.zoom-control{grid-column:1/-1}.reset-view,.relation-toggle{min-height:40px}.timeline-shell{padding-top:16px}.timeline-axis{grid-template-columns:104px 1fr}.axis-title{padding:7px}.axis-title .eyebrow{font-size:8px}.axis-years{grid-template-columns:repeat(11,var(--year-col,78px))}.axis-years button{font-size:9px}.timeline-scroller{max-height:70vh}.life-track{grid-template-columns:104px minmax(max-content,1fr)}.track-heading{grid-template-columns:1fr 20px;gap:3px;padding:10px 6px;font-size:10px}.track-number,.track-chevron{display:none}.track-lane{grid-template-columns:repeat(10,var(--year-col,92px));grid-auto-rows:minmax(76px,auto)}:global(html[data-life-level="overview"]){--year-col:78px}:global(html[data-life-level="year"]){--year-col:150px}:global(html[data-life-level="detail"]){--year-col:230px}.life-item{padding:7px}.life-item strong{font-size:10px}.item-kind,.item-date{font-size:8px}.timeline-overview{grid-template-columns:1fr}.timeline-overview>.eyebrow{padding-bottom:4px}.overview-years{grid-template-columns:repeat(6,minmax(35px,1fr));padding:4px}.timeline-overview small{padding:5px 10px 10px}.dialog-content{padding:21px}.dialog-cover{margin:-21px -21px 20px;width:calc(100% + 42px)}.dialog-fields p{grid-template-columns:1fr;gap:4px}.dialog-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.timeline-axis{position:static;display:block;min-width:0}.axis-title{position:static;display:block;padding:7px 9px;border-right:0;border-bottom:1px solid var(--line)}.axis-title .eyebrow{display:block;margin:0 0 3px}.axis-years{grid-template-columns:repeat(6,minmax(0,1fr))}.axis-years button{min-height:34px;text-align:center;padding:6px 2px}.timeline-scroller{max-height:none;overflow:visible;overscroll-behavior:auto}.life-track{display:block;min-width:0}.track-heading{position:static;display:grid;grid-template-columns:24px 1fr 30px 16px;width:100%;min-height:50px;padding:12px 10px}.track-number,.track-chevron{display:block}.track-content{min-width:0}.track-lane{display:flex;flex-direction:column;gap:8px;padding:10px}.year-rule{display:none}.life-item,:global(html[data-life-level="year"]) .life-item,:global(html[data-life-level="detail"]) .life-item{flex:1 1 auto;grid-column:auto;min-height:0;width:100%;margin:0;padding:11px}.life-item strong{font-size:13px}.item-kind,.item-date{font-size:9px}.timeline-axis,.life-track{scroll-margin-top:12px}.pending-shelf{padding:10px}.pending-label{width:100%}.pending-item{max-width:none;flex:1 1 100%}.timeline-overview{margin-top:12px}}
+  @media(prefers-reduced-motion:reduce){.life-item,.route-row button,.zoom-control button{transition:none!important;scroll-behavior:auto!important}}
+.life-intro{padding-block:28px 20px}.life-intro h1{font-size:clamp(38px,5vw,64px)}.life-intro .intro{margin-top:12px;font-size:16px}.life-controls{gap:10px}.life-stats{margin-top:12px}
+@media(max-width:760px){.life-stats,.route-row>.eyebrow{display:none}.life-controls{padding-block:10px}.route-row button{font-size:12px}.control-row{gap:6px}.life-count{margin:0}.life-item strong{font-size:12px}}
+  .search-hits:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;max-height:175px;overflow:auto}
+  .search-hits button{background:var(--ink);color:white;cursor:pointer;padding:12px 16px;border:0;font:600 15px var(--sans)}
+  .search-hits button:hover{background:var(--signal-alt);color:var(--ink)}
+  .life-controls .search-control{margin:0;flex:1}.search-control .eyebrow{margin:0}.life-controls .search-control input{font-size:16px;min-width:0;width:100%}
+  .life-count,.life-controls button{font-size:13px}.life-controls .control-row{gap:12px}
+  @media(max-width:760px){.life-controls .search-control{display:block}.search-control .eyebrow,.zoom-control legend{position:absolute;clip-path:inset(100%)}.life-controls .control-row{gap:7px}.zoom-control button{flex:1}.life-controls button{font-size:12px}.life-intro .intro{margin-top:6px}.life-intro{padding-block:18px 14px}}
+</style>

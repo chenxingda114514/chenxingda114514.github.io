@@ -7,229 +7,260 @@ const facetGroups = [
   { key: "type", label: "WORK TYPE", values: [...new Set(projects.flatMap((project) => project.data.facets.type))] },
   { key: "area", label: "TOPIC AREA", values: [...new Set(projects.flatMap((project) => project.data.facets.area))] },
   { key: "method", label: "METHOD / TECH", values: [...new Set(projects.flatMap((project) => project.data.facets.method))] },
-  { key: "tool", label: "SOFTWARE / TOOLS", values: [...new Set(projects.flatMap((project) => project.data.tools))] }
+  { key: "tool", label: "SOFTWARE / TOOLS", values: [...new Set(projects.flatMap((project) => project.data.tools))] },
+  { key: "interest", label: "RESEARCH INTEREST", values: [...new Set(projects.flatMap((project) => project.data.interests))] },
+  { key: "status", label: "STATUS", values: [...new Set(projects.map((project) => project.data.status))] }
 ].map((group) => ({ ...group, values: group.values.sort((a, b) => a.localeCompare(b)) }));
-const years = [...new Set(projects.map((project) => (project.data.startDate ?? project.data.endDate)?.slice(0, 4)).filter((year): year is string => Boolean(year)))].sort().reverse();
+const timelineDate = (project: typeof projects[number]) => project.data.endDate ?? project.data.startDate;
 const groups = new Map<string, typeof projects>();
 for (const project of projects) {
-  const year = (project.data.startDate ?? project.data.endDate)?.slice(0, 4) ?? "Date pending";
+  const year = timelineDate(project)?.slice(0, 4) ?? "Date pending";
   groups.set(year, [...(groups.get(year) ?? []), project]);
 }
-const orderedGroups = [...groups.entries()].sort(([a], [b]) => b.localeCompare(a));
-const previewImages = (project: typeof projects[number]) => {
-  const gallery = project.data.gallery.filter((image) => image.src !== project.data.cover);
-  return [
-    ...(project.data.cover ? [{ src: project.data.cover, alt: `${project.data.title} cover image` }] : []),
-    ...gallery
-  ].slice(0, 3);
-};
-const seasonMonth: Record<string, number> = { winter: 1, spring: 4, summer: 7, autumn: 10 };
-const timelinePosition = (date: string, season?: string) => {
-  const [year, month] = date.split("-");
-  return Number(year) * 12 + Number(month ?? seasonMonth[season ?? ""] ?? 0);
-};
+const orderedGroups = [...groups.entries()].sort(([a], [b]) => {
+  if (a === "Date pending") return 1;
+  if (b === "Date pending") return -1;
+  return b.localeCompare(a);
+});
+const preview = (project: typeof projects[number]) => project.data.cover ?? project.data.gallery[0]?.src;
 ---
 
-<BaseLayout title="Projects — Xingda Chen" description="Browse projects by time or filter them by category.">
-  <section class="page-intro wrap">
-    <p class="eyebrow">PROJECT INDEX</p><h1>Follow the work<br /><em>through time.</em></h1>
-    <p class="intro">Browse by date, project type, topic, method, or the software and tools used. Combine filters to find projects from more than one angle.</p>
+<BaseLayout title="Projects — Xingda Chen" description="Explore a research and engineering portfolio as a filterable project timeline.">
+  <section class="page-intro wrap timeline-intro">
+    <p class="eyebrow">PROJECT MAP / 2018—2027+</p>
+    <h1>Project <strong>timeline</strong></h1>
+    <p class="intro">Open a title for the full project or preview my role below it.</p>
   </section>
 
-  <section class="archive-controls wrap" aria-label="Project index controls">
-    <div class="facet-groups">
-      {facetGroups.map((group) => <fieldset class="category-filters">
-        <legend class="eyebrow">{group.label} <span class="filter-note">(match any)</span></legend>
-        <div class="filter-options">
-          {group.values.length ? group.values.map((value) => (
-            <label class="filter-chip"><input type="checkbox" data-facet={group.key} value={value} /><span>{value}</span></label>
-          )) : <span class="filter-hint">Add {group.label.toLowerCase()} to project entries.</span>}
-        </div>
-      </fieldset>)}
+  <nav class="year-overview wrap" aria-label="Project year overview">
+    <button type="button" class="year-overview-item" data-overview-year=""><span>ALL YEARS</span><strong data-year-total="all">{projects.length}</strong></button>
+    {orderedGroups.map(([year, entries]) => <button type="button" class="year-overview-item" data-overview-year={year === "Date pending" ? "pending" : year}><span>{year}</span><strong data-year-total={year}>{entries.length}</strong></button>)}
+  </nav>
+  <section class="archive-controls wrap" aria-label="Timeline filters">
+    <div class="quick-views" aria-label="Common project filters">
+      <span class="eyebrow">QUICK VIEWS</span>
+      <a href="/projects/?type=Research+system">Research systems ↗</a>
+      <a href="/projects/?type=Engineering+prototype">Engineering prototypes ↗</a>
+      <a href="/projects/?type=Personal+fabrication">Personal builds ↗</a>
     </div>
+    <details class="advanced-filters">
+      <summary>More filters <span>Topics, tools & sorting</span></summary>
     <div class="archive-selects">
-      <label class="eyebrow" for="year-filter">YEAR</label>
-      <select id="year-filter"><option value="">All years</option>{years.map((year) => <option value={year}>{year}</option>)}</select>
-      <label class="eyebrow" for="order-filter">TIME ORDER</label>
-      <select id="order-filter"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
-      <button class="reset-filter" type="button">Clear filters</button>
+      <label class="eyebrow" for="year-filter">YEAR</label><select id="year-filter"><option value="">All years</option>{orderedGroups.filter(([year]) => year !== "Date pending").map(([year]) => <option value={year}>{year}</option>)}<option value="pending">Date pending</option></select>
+      <label class="eyebrow" for="order-filter">ORDER</label><select id="order-filter"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+      <fieldset class="density-control"><legend class="eyebrow">MAP DENSITY</legend><div><button type="button" data-density="compact" aria-pressed="true">Compact</button><button type="button" data-density="detail" aria-pressed="false">Detail</button></div></fieldset>
+
     </div>
-    <p class="result-count" aria-live="polite"></p>
+      <div class="facet-groups">
+        {facetGroups.map((group) => <fieldset class="category-filters">
+          <legend class="eyebrow">{group.label} <span class="filter-note">(match any)</span></legend>
+          <div class="filter-options">{group.values.map((value) => <label class="filter-chip"><input type="checkbox" data-facet={group.key} value={value} /><span>{value}</span></label>)}</div>
+        </fieldset>)}
+      </div>
+    </details>
+    <div class="results"><p class="result-count" aria-live="polite"></p><button class="reset-filter" type="button">Clear filters</button></div>
   </section>
 
-  <section class="archive-timeline wrap" aria-label="Projects arranged by year">
-    {projects.length ? orderedGroups.map(([year, entries]) => (
-      <section class="year-group" data-year-group={year}>
-        <h2 class="year-marker">{year}</h2>
-        <div class="project-grid timeline-grid">
+  <section class="archive-timeline wrap" aria-label="Interactive project timeline">
+    <div class="timeline-guide"><span>01 / TIME</span><span>02 / PROJECT NODE</span><span>03 / EVIDENCE</span></div>
+    {orderedGroups.map(([year, entries]) => <section class="year-group" data-year-group={year}>
+      <div class="year-head"><h2 class="year-marker">{year}</h2><span class="year-count">{entries.length.toString().padStart(2, "0")} PROJECTS</span></div>
+      <div class="year-rail">
+        <div class="node-track">
           {entries.sort((a, b) => {
-            const sequenceOrder = (a.data.sequence ?? 0) - (b.data.sequence ?? 0);
-            if (sequenceOrder) return sequenceOrder;
-            const dateOrder = timelinePosition(a.data.startDate ?? a.data.endDate ?? "0", a.data.season) - timelinePosition(b.data.startDate ?? b.data.endDate ?? "0", b.data.season);
-            if (dateOrder) return dateOrder;
-            return 0;
-          }).reverse().map((project) => (
-            <a class="project-card timeline-card" href={`/projects/${project.id}/`}
-              data-facets={JSON.stringify({ ...project.data.facets, tool: project.data.tools })}
-              data-year={(project.data.startDate ?? project.data.endDate)?.slice(0, 4) ?? ""}
-              data-start-date={project.data.startDate ?? project.data.endDate ?? ""}
-              data-season={project.data.season ?? ""}
-              data-sequence={project.data.sequence ?? ""}>
-              <div class="project-media">
-                <div class="project-image">
-                  {previewImages(project).length ? <img src={previewImages(project)[0].src} alt={previewImages(project)[0].alt} loading="lazy" /> : <div class="image-placeholder"><span>{project.data.facets.type[0] ?? "PROJECT"}</span><strong>{project.data.title}</strong><small>{project.data.tags.slice(0, 2).join(" · ")}</small></div>}
-                  <span class="card-arrow" aria-hidden="true">↗</span>
-                </div>
-                {previewImages(project).length > 1 && <div class="project-thumbnails" aria-label={`${previewImages(project).length - 1} more project images`}>{previewImages(project).slice(1).map((image) => <img src={image.src} alt={image.alt} loading="lazy" />)}</div>}
-              </div>
-              <div class="project-card-content">
-                <div class="card-meta"><span class="eyebrow">{project.data.timeLabel ?? `${project.data.startDate ?? project.data.endDate ?? "DATE PENDING"}${project.data.endDate && project.data.startDate ? ` — ${project.data.endDate}` : ""}`}{project.data.sequence ? ` · PRINT PROJECT ${String(project.data.sequence).padStart(2, "0")}` : ""}</span></div>
-                <h3>{project.data.title}</h3>
-                <p class="card-summary">{project.data.summary}</p>
-                <dl class="project-taxonomy">
-                  {project.data.facets.type.length > 0 && <div><dt>TYPE</dt><dd>{project.data.facets.type.join(" · ")}</dd></div>}
-                  {project.data.facets.area.length > 0 && <div><dt>TOPICS</dt><dd>{project.data.facets.area.join(" · ")}</dd></div>}
-                  {project.data.facets.method.length > 0 && <div><dt>METHODS</dt><dd>{project.data.facets.method.join(" · ")}</dd></div>}
-                  {project.data.tools.length > 0 && <div><dt>SOFTWARE & TOOLS</dt><dd>{project.data.tools.join(" · ")}</dd></div>}
-                </dl>
-              </div>
-            </a>
-          ))}
+            const seq = (a.data.sequence ?? 0) - (b.data.sequence ?? 0);
+            if (seq) return seq;
+            return (timelineDate(a) ?? "").localeCompare(timelineDate(b) ?? "");
+          }).map((project) => <div class="project-node-wrap"><a class="project-node" href={`/projects/${project.id}/`}
+            data-project-id={project.id} data-project-title={project.data.title}
+            data-facets={JSON.stringify({ ...project.data.facets, tool: project.data.tools, interest: project.data.interests, status: [project.data.status] })}
+            data-year={timelineDate(project)?.slice(0, 4) ?? ""} data-date={(timelineDate(project) ?? "") + (project.data.season === "autumn" ? "-10" : project.data.season === "summer" ? "-07" : "")} data-sequence={project.data.sequence ?? ""}>
+            <span class="node-index">{project.data.sequence ? "Build " + project.data.sequence : project.data.facets.type[0] || project.data.status}</span><span class="node-title">{project.data.title}</span><span class:list={["node-status", project.data.status.toLowerCase().replaceAll(" ", "-")]}>{project.data.status}</span><span class="node-open">View project ↗</span>
+          </a><button class="evidence-toggle" type="button" aria-expanded="false" aria-controls={`evidence-${project.id}`} data-project-id={project.id} aria-label={`Preview ${project.data.title}`}>+ Preview</button></div>)}
         </div>
-      </section>
-    )) : <div class="empty-state"><span>✳</span><p>No projects published yet.</p><small>Duplicate <code>templates/project.md</code> into <code>src/content/projects/</code> to add one.</small></div>}
-    {projects.length > 0 && <p class="no-results" hidden>No projects match these filters. Try another category or clear the filters.</p>}
+      </div>
+      <div class="evidence-stack">
+        {entries.map((project) => <article class:list={["evidence-panel", {"text-only": !preview(project)}]} id={`evidence-${project.id}`} data-evidence-for={project.id} hidden>
+          {preview(project) && <img class="evidence-image" src={preview(project)} alt={`${project.data.title} project evidence`} loading="lazy" />}
+          <div class="evidence-copy">
+            <div class="evidence-topline"><span class="eyebrow">{project.data.timeLabel ?? project.data.startDate ?? project.data.endDate ?? "DATE TO CONFIRM"}{project.data.sequence ? ` · PRINT PROJECT ${String(project.data.sequence).padStart(2, "0")}` : ""}</span><span class:list={["status-pill", project.data.status.toLowerCase().replaceAll(" ", "-")]}>{project.data.status}</span></div>
+            <h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3><p class="evidence-summary">{project.data.summary}</p>
+            {project.data.role && <p class="evidence-role"><strong>MY ROLE</strong>{project.data.role}</p>}
+            <div class="evidence-extra">
+              {project.data.team && <p><strong>TEAM</strong>{project.data.team}</p>}
+              {project.data.challenge && <p><strong>CHALLENGE</strong>{project.data.challenge}</p>}
+              {project.data.testing && <p><strong>TESTING & LIMITS</strong>{project.data.testing}</p>}
+            </div>
+            <div class="evidence-tags">{project.data.interests.map((value) => <a href={`/projects/?interest=${encodeURIComponent(value)}`}>{value}</a>)}{project.data.facets.area.slice(0, 2).map((value) => <a href={`/projects/?area=${encodeURIComponent(value)}`}>{value}</a>)}</div>
+            <a class="detail-link" href={`/projects/${project.id}/`}>Open project record <span>↗</span></a>
+          </div>
+          <button class="panel-close" type="button" aria-label={`Close ${project.data.title} details`}>×</button>
+        </article>)}
+      </div>
+    </section>)}
+    <section class="future-exploration" id="future-exploration"><p class="eyebrow">2027 ONWARD / FUTURE EXPLORATION</p><h2>Participatory wearable and assistive robotics</h2><p>Research direction under consideration—not a completed project.</p><a href="/#research">Read the research direction ↗</a></section>
+    <p class="no-results" hidden>No projects match these filters. Try another category or clear the filters.</p>
   </section>
 </BaseLayout>
 
 <script>
-  const checkboxes = [...document.querySelectorAll("input[data-facet]")];
-  const yearFilter = document.querySelector("#year-filter");
-  const orderFilter = document.querySelector("#order-filter");
-  const cards = [...document.querySelectorAll(".timeline-card")];
-  const groups = [...document.querySelectorAll("[data-year-group]")];
-  const resultCount = document.querySelector(".result-count");
-  const noResults = document.querySelector(".no-results");
-  const params = new URLSearchParams(window.location.search);
-
+  const checkboxes = [...document.querySelectorAll<HTMLInputElement>("input[data-facet]")];
+  const yearFilter = document.querySelector<HTMLSelectElement>("#year-filter");
+  const orderFilter = document.querySelector<HTMLSelectElement>("#order-filter");
+  const nodes = [...document.querySelectorAll<HTMLAnchorElement>(".project-node")];
+  const evidenceButtons = [...document.querySelectorAll<HTMLButtonElement>(".evidence-toggle")];
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-year-group]")];
+  const count = document.querySelector<HTMLElement>(".result-count");
+  const noResults = document.querySelector<HTMLElement>(".no-results");
+  const params = new URLSearchParams(location.search);
+  document.documentElement.dataset.timelineDensity = "compact";
+  document.documentElement.classList.add("js");
   for (const checkbox of checkboxes) checkbox.checked = params.getAll(checkbox.dataset.facet ?? "").includes(checkbox.value);
   if (yearFilter) yearFilter.value = params.get("year") ?? "";
   if (orderFilter && params.get("order") === "oldest") orderFilter.value = "oldest";
 
-  function applyFilters(updateUrl = true) {
-    const selected = { type: [], area: [], method: [], tool: [] };
-    for (const item of checkboxes) {
-      if (item.checked && item.dataset.facet) selected[item.dataset.facet].push(item.value);
-    }
-    const year = yearFilter?.value ?? "";
-    const order = orderFilter?.value ?? "newest";
-    let visibleCount = 0;
-
-    for (const card of cards) {
-      const facets = JSON.parse(card.dataset.facets ?? "{}");
-      const matchesFacets = Object.entries(selected).every(([key, values]) => values.length === 0 || values.some((value) => (facets[key] ?? []).includes(value)));
-      const matchesYear = !year || card.dataset.year === year;
-      card.hidden = !(matchesFacets && matchesYear);
-      if (!card.hidden) visibleCount += 1;
-    }
-
-    for (const group of groups) {
-      group.hidden = ![...group.querySelectorAll(".timeline-card")].some((card) => !card.hidden);
-    }
-
-    const timeline = document.querySelector(".archive-timeline");
-    if (timeline) {
-      const datedGroups = groups.filter((group) => group.dataset.yearGroup !== "Date pending").sort((a, b) => (a.dataset.yearGroup ?? "").localeCompare(b.dataset.yearGroup ?? ""));
-      const undatedGroups = groups.filter((group) => group.dataset.yearGroup === "Date pending");
-      if (order !== "oldest") datedGroups.reverse();
-      const ordered = [...datedGroups, ...undatedGroups];
-      for (const group of ordered) timeline.append(group);
-      for (const group of groups) {
-        const groupCards = [...group.querySelectorAll(".timeline-card")];
-        groupCards.sort((a, b) => {
-          const seqA = Number(a.dataset.sequence ?? 0);
-          const seqB = Number(b.dataset.sequence ?? 0);
-          if (seqA && seqB && seqA !== seqB) return seqA - seqB;
-          const position = (card: Element) => {
-            const date = (card as HTMLElement).dataset.startDate ?? "0";
-            const [year, month] = date.split("-");
-            const seasonMonths: Record<string, number> = { winter: 1, spring: 4, summer: 7, autumn: 10 };
-            return Number(year) * 12 + Number(month ?? seasonMonths[(card as HTMLElement).dataset.season ?? ""] ?? 0);
-          };
-          const dateOrder = position(a) - position(b);
-          if (dateOrder) return dateOrder;
-          return 0;
-        });
-        if (order !== "oldest") groupCards.reverse();
-        for (const card of groupCards) group.querySelector(".timeline-grid")?.append(card);
-      }
-    }
-
-    if (resultCount) resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? "project" : "projects"}`;
-    if (noResults) noResults.hidden = visibleCount > 0;
-
-    if (updateUrl) {
-      const next = new URLSearchParams();
-      for (const [key, values] of Object.entries(selected)) values.forEach((value) => next.append(key, value));
-      if (year) next.set("year", year);
-      if (order === "oldest") next.set("order", order);
-      const query = next.toString();
-      window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  function closePanels(returnFocus = false) {
+    const active = evidenceButtons.find((button) => button.getAttribute("aria-expanded") === "true");
+    evidenceButtons.forEach((button) => { button.setAttribute("aria-expanded", "false"); button.classList.remove("is-selected"); button.textContent = "+ Preview"; });
+    document.querySelectorAll<HTMLElement>(".evidence-panel").forEach((panel) => { panel.hidden = true; });
+    if (returnFocus) active?.focus();
+  }
+  function selectNode(node: HTMLButtonElement) {
+    const wasOpen = node.getAttribute("aria-expanded") === "true";
+    closePanels();
+    if (!wasOpen) {
+      node.setAttribute("aria-expanded", "true"); node.classList.add("is-selected"); node.textContent = "− Hide preview";
+      const panel = document.querySelector<HTMLElement>(`[data-evidence-for="${node.dataset.projectId}"]`);
+      if (panel) {
+        if (matchMedia("(max-width: 760px)").matches) node.after(panel);
+        else node.closest(".year-group")?.querySelector(".evidence-stack")?.append(panel);
+        panel.hidden = false; panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
     }
   }
-
-  checkboxes.forEach((checkbox) => checkbox.addEventListener("change", () => applyFilters()));
-  yearFilter?.addEventListener("change", () => applyFilters());
-  orderFilter?.addEventListener("change", () => applyFilters());
-  document.querySelector(".reset-filter")?.addEventListener("click", () => {
-    checkboxes.forEach((checkbox) => { checkbox.checked = false; });
-    if (yearFilter) yearFilter.value = "";
-    if (orderFilter) orderFilter.value = "newest";
+  function applyFilters(updateUrl = true) {
+    const selected: Record<string, string[]> = { type: [], area: [], method: [], tool: [], interest: [], status: [] };
+    checkboxes.forEach((item) => { if (item.checked && item.dataset.facet) selected[item.dataset.facet].push(item.value); });
+    const year = yearFilter?.value ?? ""; const order = orderFilter?.value ?? "newest"; let visible = 0;
+    nodes.forEach((node) => {
+      const facets = JSON.parse(node.dataset.facets ?? "{}");
+      const matchesYear = !year || (year === "pending" ? !node.dataset.year : node.dataset.year === year);
+      const matches = Object.entries(selected).every(([key, values]) => !values.length || values.some((v) => (facets[key] ?? []).includes(v)));
+      node.dataset.match = String(matches);
+      const show = matches && matchesYear;
+      node.hidden = !show;
+      const nodeWrap = node.closest<HTMLElement>(".project-node-wrap"); if (nodeWrap) nodeWrap.hidden = !show;
+      if (show) visible++;
+    });
+    groups.forEach((group) => { const n = group.querySelectorAll(".project-node:not([hidden])").length;
+      group.hidden = !n;
+      const label = group.querySelector(".year-count");
+      if (label) label.textContent = n + (n === 1 ? " PROJECT" : " PROJECTS"); });
+    const timeline = document.querySelector(".archive-timeline");
+    if (timeline) {
+      const ordered = [...groups].sort((a, b) => {
+        const ya = a.dataset.yearGroup ?? "", yb = b.dataset.yearGroup ?? "";
+        if (ya === "Date pending") return 1;
+        if (yb === "Date pending") return -1;
+        return ya.localeCompare(yb);
+      });
+      if (order !== "oldest") ordered.reverse();
+      const pending = ordered.filter((group) => group.dataset.yearGroup === "Date pending");
+      const dated = ordered.filter((group) => group.dataset.yearGroup !== "Date pending");
+      [...dated, ...pending].forEach((group) => timeline.insertBefore(group, document.querySelector(".future-exploration")));
+      groups.forEach((group) => {
+        const list = [...group.querySelectorAll<HTMLAnchorElement>(".project-node")];
+        list.sort((a, b) => {
+          const seqA = Number(a.dataset.sequence ?? 0), seqB = Number(b.dataset.sequence ?? 0);
+          if (seqA && seqB && seqA !== seqB) return seqA - seqB;
+          return (a.dataset.date ?? "").localeCompare(b.dataset.date ?? "");
+        });
+        if (order !== "oldest") list.reverse();
+        const track = group.querySelector(".node-track"); list.forEach((node) => { const wrap = node.closest(".project-node-wrap"); if (wrap) track?.append(wrap); });
+      });
+    }
+    const labels = Object.values(selected).flat();
+    if (count) count.textContent = `${visible} ${visible === 1 ? "project" : "projects"}${labels.length ? " · " + labels.join(" / ") : ""}`;
+    if (noResults) noResults.hidden = visible > 0;
+    const active = evidenceButtons.find((button) => button.getAttribute("aria-expanded") === "true");
+    const activeNode = active ? nodes.find((node) => node.dataset.projectId === active.dataset.projectId) : null;
+    const activeStillMatches = activeNode && !activeNode.hidden;
+    if (!activeStillMatches) closePanels();
+    const yearButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-overview-year]")];
+    yearButtons.forEach((button) => {
+      const key = button.dataset.overviewYear ?? "";
+      const matching = nodes.filter((node) => node.dataset.match === "true" && (key === "" || (key === "pending" ? !node.dataset.year : node.dataset.year === key))).length;
+      const total = button.querySelector<HTMLElement>("[data-year-total]");
+      if (total) total.textContent = String(matching).padStart(2, "0");
+      button.setAttribute("aria-pressed", String(key === year));
+    });
+    if (updateUrl) {
+      const next = new URLSearchParams(); Object.entries(selected).forEach(([key, values]) => values.forEach((v) => next.append(key, v)));
+      if (year) next.set("year", year); if (order === "oldest") next.set("order", order);
+      history.replaceState({}, "", `${location.pathname}${next.size ? `?${next}` : ""}`);
+    }
+  }
+  evidenceButtons.forEach((button) => button.addEventListener("click", () => selectNode(button)));
+  document.querySelectorAll<HTMLButtonElement>(".panel-close").forEach((button) => button.addEventListener("click", () => closePanels(true)));
+  document.querySelectorAll<HTMLButtonElement>("[data-overview-year]").forEach((button) => button.addEventListener("click", () => {
+    const target = button.dataset.overviewYear ?? "";
+    if (yearFilter) yearFilter.value = target;
     applyFilters();
-  });
+    document.querySelector(".archive-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  checkboxes.forEach((item) => item.addEventListener("change", () => applyFilters()));
+  yearFilter?.addEventListener("change", () => applyFilters()); orderFilter?.addEventListener("change", () => applyFilters());
+  document.querySelector(".reset-filter")?.addEventListener("click", () => { checkboxes.forEach((item) => item.checked = false); if (yearFilter) yearFilter.value = ""; if (orderFilter) orderFilter.value = "newest"; applyFilters(); });
+  document.querySelectorAll<HTMLButtonElement>("[data-density]").forEach((button) => button.addEventListener("click", () => {
+    const density = button.dataset.density ?? "compact"; document.documentElement.dataset.timelineDensity = density;
+    document.querySelectorAll<HTMLButtonElement>("[data-density]").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+  }));
   applyFilters(false);
 </script>
 
 <style>
-  .page-intro .eyebrow,.category-filters legend,.archive-selects .eyebrow{font-size:13px;color:#4c544d}
-  .page-intro .intro{font-size:19px;line-height:1.65;max-width:680px}
-  .archive-controls{padding:0 0 32px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 36px;align-items:end}
-  .category-filters{border:0;padding:0;margin:0;min-width:0}
-  .category-filters legend{padding:0;margin-bottom:12px}
-  .filter-note{letter-spacing:0;text-transform:none;color:#8b908a}
-  .filter-options{display:flex;flex-wrap:wrap;gap:8px}
-  .filter-chip{cursor:pointer}
-  .filter-chip input{position:absolute;opacity:0;pointer-events:none}
-  .filter-chip span,.category-label{display:inline-block;border:1px solid #aeb5a7;border-radius:99px;padding:9px 13px;color:#343b35;background:#fbfaf6;font:13px var(--mono);transition:background .18s,color .18s,border-color .18s}
-  .filter-chip input:checked+span,.filter-chip input:focus-visible+span{background:var(--ink);border-color:var(--ink);color:#f3f1eb}
-  .filter-hint{font-size:14px;color:#515a52}
-  .archive-selects{display:flex;align-items:center;gap:10px}
-  .archive-selects .eyebrow{margin:0 2px 0 10px}
-  .archive-selects select,.reset-filter{border:1px solid #aeb5a7;background:#fbfaf6;border-radius:5px;color:var(--ink);padding:11px 12px;font:14px var(--mono)}
-  .reset-filter{cursor:pointer}.reset-filter:hover{background:var(--green);border-color:var(--green)}
-  .result-count{grid-column:1/-1;margin:0;color:#4d554e;font:13px var(--mono)}
-  .archive-timeline{padding-top:38px;padding-bottom:80px}
-  .year-group{display:grid;grid-template-columns:100px minmax(0,1fr);gap:26px;padding:0 0 58px}
-  .year-marker{font:20px var(--mono);letter-spacing:-.04em;margin:0;padding-top:2px;color:var(--orange);position:sticky;top:16px;height:max-content}
-  .timeline-grid{grid-template-columns:minmax(0,1fr);gap:30px}
-  .timeline-card[hidden],.year-group[hidden],.no-results[hidden]{display:none!important}
-  .timeline-card{display:grid;grid-template-columns:minmax(300px,1.12fr) minmax(0,.88fr);gap:28px;padding:22px;border:1px solid #c6cbbf;border-radius:8px;background:#faf9f5;transition:border-color .18s,box-shadow .18s}
-  .timeline-card:hover{border-color:#78834f;box-shadow:0 8px 26px #20252212}
-  .timeline-card .project-media{min-width:0}
-  .timeline-card .project-image{aspect-ratio:1.5;margin:0 0 9px;background:#e6e7df;border-radius:4px}
-  .timeline-card .project-image img{object-fit:cover}
-  .timeline-card .card-arrow{width:40px;height:40px;font-size:18px}
-  .project-thumbnails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .project-thumbnails img{width:100%;height:112px;object-fit:cover;background:#e6e7df;border-radius:4px}
-  .project-card-content{align-self:center;padding:8px 12px 8px 0}
-  .timeline-card .card-meta{margin-bottom:12px}.timeline-card .card-meta .eyebrow{margin:0;font-size:13px;color:#50594f;line-height:1.5}
-  .timeline-card h3{font-size:clamp(26px,3vw,36px);line-height:1.12;letter-spacing:-.045em;margin:0 0 12px}
-  .timeline-card .card-summary{font-size:17px;line-height:1.6;color:#454d46;margin:0 0 22px}
-  .project-taxonomy{margin:0;border-top:1px solid #d5d8cf}
-  .project-taxonomy div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid #d5d8cf}
-  .project-taxonomy dt{font:12px var(--mono);font-weight:600;color:#616950;letter-spacing:.04em}
-  .project-taxonomy dd{margin:0;font-size:14px;line-height:1.5;color:#252c26}
-  .no-results{border:1px dashed #b9beb2;padding:28px;text-align:center;color:var(--muted);font-size:14px}
-  @media(max-width:900px){.archive-controls{grid-template-columns:1fr}.archive-selects{flex-wrap:wrap}.year-group{grid-template-columns:70px minmax(0,1fr);gap:16px}.timeline-card{grid-template-columns:minmax(240px,1fr) minmax(0,1fr);gap:20px}.project-taxonomy div{grid-template-columns:110px minmax(0,1fr)}}
-  @media(max-width:600px){.archive-selects{gap:8px}.archive-selects .eyebrow{margin-left:0}.year-group{grid-template-columns:1fr;gap:18px;padding-bottom:42px}.year-marker{position:static}.timeline-card{grid-template-columns:1fr;padding:14px;gap:18px}.timeline-card .project-image{aspect-ratio:1.45}.project-thumbnails img{height:98px}.project-card-content{padding:2px 3px 8px}.project-taxonomy div{grid-template-columns:1fr;gap:4px}.result-count{margin-top:0}}
+  .timeline-intro h1 strong{font-weight:800}
+  .quick-views{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-block:1px solid var(--line)}.quick-views .eyebrow{margin:0 8px 0 0}.quick-views a{display:inline-flex;min-height:40px;align-items:center;padding:8px 11px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:11px var(--mono)}.quick-views a:hover{background:var(--signal-alt)}
+  .advanced-filters{border-top:1px solid var(--line);padding-top:12px}.advanced-filters summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:700 14px var(--sans);min-height:42px}.advanced-filters summary::-webkit-details-marker{display:none}.advanced-filters summary:after{content:"+";font:20px var(--mono);margin-left:auto}.advanced-filters[open] summary:after{content:"−"}.advanced-filters summary span{font:11px var(--mono);font-weight:400;color:var(--muted)}.advanced-filters[open] .facet-groups{padding:18px 0 4px}
+  .year-overview{display:flex;gap:0;overflow-x:auto;border-block:2px solid var(--ink);margin-bottom:20px;scrollbar-color:var(--signal) transparent}.year-overview-item{min-width:95px;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:9px 11px;border:0;border-right:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;font:9px var(--mono);transition:background .15s}.year-overview-item strong{font:800 20px var(--sans)}.year-overview-item:hover,.year-overview-item[aria-pressed="true"]{background:var(--signal-alt)}.year-overview-item:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}.js .nojs-detail{display:none}
+  .project-node-wrap{display:flex;flex-direction:column;gap:5px}.nojs-detail{font:9px var(--mono);color:var(--ink)}.evidence-toggle{display:none}:global(html.js) .evidence-toggle{display:block}
+  .archive-controls{display:grid;grid-template-columns:1fr;gap:22px;padding-bottom:24px;border-bottom:2px solid var(--ink)}
+  .facet-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px}
+  .category-filters{border:0;padding:0;margin:0}.category-filters legend{margin-bottom:10px}.filter-note{font:10px var(--mono);text-transform:none;color:var(--muted)}
+  .filter-options{display:flex;flex-wrap:wrap;gap:6px}.filter-chip{cursor:pointer}.filter-chip input{position:absolute;opacity:0;width:1px;height:1px}.filter-chip span{display:inline-flex;padding:7px 9px;border:1px solid #9a9a92;background:var(--paper,#f3f1eb);font:10px var(--mono);transition:background .15s,color .15s,transform .15s}.filter-chip:hover span{transform:translateY(-2px);border-color:var(--ink)}.filter-chip input:checked+span{background:var(--signal,#ed5b35);border-color:var(--ink);color:var(--ink)}.filter-chip input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+  .archive-selects{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.archive-selects>.eyebrow{margin:0 2px 0 12px}.archive-selects select,.reset-filter,.density-control button{min-height:38px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);padding:8px 10px;font:11px var(--mono)}.reset-filter,.density-control button{cursor:pointer}.reset-filter:hover,.density-control button:hover{background:var(--signal,#ed5b35)}.density-control{border:0;padding:0;margin:0 0 0 12px}.density-control legend{margin-bottom:5px}.density-control div{display:flex}.density-control button[aria-pressed="true"]{background:var(--ink);color:var(--paper,#f3f1eb)}
+  .result-count{font:11px var(--mono);margin:0}.archive-timeline{padding-top:24px;padding-bottom:72px}.timeline-guide{display:grid;grid-template-columns:150px 1fr 1fr;padding:9px 0;border-block:1px solid var(--ink);font:10px var(--mono);letter-spacing:.08em}.year-group{padding:0 0 34px;margin:0;border-bottom:1px solid #b8b7ad}.year-head{display:flex;align-items:baseline;gap:14px;padding:19px 0 11px}.year-marker{font:800 clamp(31px,4vw,54px)/1 var(--sans,Arial,sans-serif);letter-spacing:-.06em;margin:0;color:var(--ink)}.year-count{font:10px var(--mono);color:var(--muted)}
+  .year-rail{overflow-x:auto;overscroll-behavior-x:contain;padding:5px 2px 18px;scrollbar-color:var(--signal,#ed5b35) #deddd4}.node-track{display:flex;align-items:stretch;gap:10px;min-width:max-content;padding:12px 2px 4px;position:relative}.node-track:before{content:"";height:3px;position:absolute;left:8px;right:8px;top:29px;background:var(--ink)}.project-node{position:relative;z-index:1;width:clamp(150px,17vw,225px);min-height:94px;text-align:left;border:1px solid var(--ink);border-radius:0;background:var(--paper,#f3f1eb);padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;color:var(--ink);text-decoration:none;transition:transform .16s,background .15s,box-shadow .16s}.project-node:before{content:"";width:11px;height:11px;border:2px solid var(--ink);background:var(--signal,#ed5b35);position:absolute;top:10px;right:10px;transform:rotate(45deg)}.project-node:hover{transform:translateY(-4px);box-shadow:4px 4px 0 var(--ink)}.project-node:active{transform:translate(2px,2px);box-shadow:none}.project-node:focus-visible,.evidence-toggle:focus-visible{outline:3px solid var(--signal,#ed5b35);outline-offset:3px}.project-node[hidden]{display:none}.node-index{font:10px var(--mono);color:var(--muted)}.node-title{font:700 14px/1.2 var(--sans,Arial,sans-serif);max-width:90%}.node-open{font:9px var(--mono);text-decoration:underline;text-underline-offset:3px}.evidence-toggle{position:relative;z-index:1;min-height:34px;width:clamp(150px,17vw,225px);border:1px solid var(--ink);background:transparent;color:var(--ink);font:10px var(--mono);cursor:pointer}.evidence-toggle:hover,.evidence-toggle[aria-expanded="true"]{background:var(--signal-alt)}.node-status{font:9px var(--mono);text-transform:uppercase;letter-spacing:.05em}.node-status.ongoing{color:#315e46}.node-status.concept,.node-status.needs-details{color:#a23e24}
+  .evidence-stack{position:relative}.evidence-panel{position:relative;display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:0;margin:4px 0 22px;border:2px solid var(--ink);background:#fffdf6;box-shadow:7px 7px 0 var(--ink);animation:panel-in .18s ease-out}.evidence-panel[hidden]{display:none}.evidence-image{width:100%;height:100%;min-height:250px;max-height:380px;object-fit:cover;background:#dfddd2}.evidence-placeholder{display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:var(--signal-alt,#d8e34d);font:10px var(--mono)}.evidence-placeholder strong{font:800 24px/1.05 var(--sans,Arial,sans-serif)}.evidence-copy{padding:24px 32px}.evidence-topline{display:flex;justify-content:space-between;gap:12px}.evidence-topline .eyebrow{font:10px var(--mono)}.evidence-copy h3{font:800 clamp(22px,3vw,38px)/1.05 var(--sans,Arial,sans-serif);letter-spacing:-.05em;margin:16px 0 10px}.evidence-summary{font-size:15px;line-height:1.55;max-width:740px}.evidence-role{display:grid;grid-template-columns:80px 1fr;gap:10px;font-size:13px;line-height:1.5}.evidence-role strong{font:10px var(--mono)}.evidence-extra{display:none;border-top:1px solid var(--ink);margin-top:14px;padding-top:4px}.evidence-extra p{display:grid;grid-template-columns:110px 1fr;gap:9px;font-size:12px;line-height:1.5}.evidence-extra strong{font:9px var(--mono)}:global(html[data-timeline-density="detail"]) .evidence-extra{display:block}:global(html[data-timeline-density="detail"]) .evidence-panel{grid-template-columns:minmax(180px,.6fr) minmax(0,1.4fr)}.evidence-tags{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}.evidence-tags a{font:9px var(--mono);color:var(--ink);text-decoration:none;border:1px solid #8f8f86;padding:5px 7px}.evidence-tags a:hover{background:var(--signal-alt,#d8e34d)}.detail-link{display:inline-flex;gap:20px;margin-top:10px;padding:11px 13px;background:var(--ink);color:var(--paper,#f3f1eb);text-decoration:none;font:11px var(--mono)}.detail-link:hover{background:var(--signal,#ed5b35);color:var(--ink)}.panel-close{position:absolute;right:8px;top:8px;border:1px solid var(--ink);background:var(--paper,#f3f1eb);width:30px;height:30px;font-size:19px;cursor:pointer}.panel-close:hover{background:var(--signal,#ed5b35)}
+  .future-exploration{margin:26px 0 40px 150px;padding:24px;border-left:8px solid var(--signal-alt,#d8e34d);background:#fffdf6;max-width:820px}.future-exploration h2{font:800 24px var(--sans,Arial,sans-serif);margin:8px 0}.future-exploration a{font:11px var(--mono);color:var(--ink)}.no-results{padding:18px;border:1px dashed var(--ink);font:12px var(--mono)}.no-results[hidden]{display:none}
+  :global(html[data-timeline-density="compact"]) .project-node{width:clamp(130px,13vw,175px);min-height:74px;padding:8px}:global(html[data-timeline-density="compact"]) .node-status{display:none}:global(html[data-timeline-density="compact"]) .evidence-image{min-height:190px}
+  :global(html[data-timeline-density="compact"]) .evidence-toggle{width:clamp(130px,13vw,175px)}
+  @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:760px){.facet-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}.timeline-guide{grid-template-columns:72px 1fr 1fr;font-size:8px}.year-head{padding-top:15px}.node-track{flex-direction:column;min-width:0;padding:2px 3px 2px 18px}.node-track:before{width:3px;height:auto;top:8px;bottom:8px;left:8px;right:auto}.project-node,:global(html[data-timeline-density="compact"]) .project-node{width:100%;min-height:66px;padding:9px 12px}.evidence-toggle,:global(html[data-timeline-density="compact"]) .evidence-toggle{width:100%;text-align:left;padding-left:12px}.project-node:before{top:12px}.node-status{display:block!important}.evidence-panel{grid-template-columns:1fr;box-shadow:4px 4px 0 var(--ink)}:global(html[data-timeline-density="detail"]) .evidence-panel{grid-template-columns:1fr}.evidence-image{height:190px;min-height:0}.evidence-copy{padding:18px}.evidence-role{grid-template-columns:1fr;gap:4px}.evidence-extra p{grid-template-columns:1fr;gap:4px}.future-exploration{margin:24px 0;padding:18px}.archive-selects>.eyebrow{margin-left:0}.density-control{margin-left:0}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  .project-node-wrap[hidden],.year-group[hidden],.timeline-guide,.quick-views>.eyebrow{display:none}
+  .timeline-intro{padding-block:32px 22px}.timeline-intro h1{font-size:clamp(36px,5vw,64px)}.timeline-intro .intro{margin-top:12px;font-size:16px;max-width:660px}
+  .archive-controls{gap:6px;padding-bottom:8px}.quick-views{border:0;padding:0;gap:6px}.advanced-filters{padding-top:0}.results{display:flex;align-items:center;justify-content:space-between;gap:10px}.result-count,.node-open,.evidence-toggle,.filter-chip span{font-size:12px}.project-node{flex:1}.node-title{font-size:17px}.archive-timeline{padding-top:0}.evidence-toggle{min-height:42px}.archive-selects{padding:12px 0}
+  @media(max-width:760px){.facet-groups{grid-template-columns:1fr}.quick-views a{font:600 13px var(--sans);padding:6px}.advanced-filters summary span{display:none}.year-overview{margin-bottom:10px}.year-overview-item{min-width:78px}.node-track .project-node-wrap{gap:0}.archive-selects{display:grid;grid-template-columns:auto 1fr}.density-control{grid-column:1/-1}}
+
+  .year-overview-item{flex:1;font-size:12px}.year-overview-item strong{font-size:18px}
+  .quick-views a,.archive-selects select,.reset-filter{font:600 14px var(--sans)}
+  .project-node-wrap .project-node{background:#fffdf7;gap:9px;padding:16px}
+  .node-index{font:12px/1.4 var(--mono);max-width:85%;color:#51554e}
+  .node-title{font-size:20px;line-height:1.25;max-width:100%}.node-open{margin-top:auto;font:600 14px var(--sans)}
+  .node-status{font-size:11px}.year-count,.result-count{font-size:13px}
+  .evidence-copy h3 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}
+  .evidence-stack .text-only,.project-node-wrap .text-only{grid-template-columns:1fr!important}
+  .evidence-topline{padding-right:24px;flex-wrap:wrap}.evidence-copy{min-width:0}.evidence-copy .evidence-role,.evidence-extra p{font-size:15px}
+  .evidence-tags a,.detail-link{font-size:12px}.evidence-toggle{font:600 14px var(--sans)}
+  @media(min-width:761px){
+    .year-rail .node-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;gap:18px;padding:8px 6px}
+    .node-track:before{display:none}.year-rail .project-node-wrap :is(.project-node,.evidence-toggle){width:100%}
+    .year-rail .project-node-wrap .project-node{padding:16px;min-height:140px}
+  }
+  @media(max-width:760px){
+    .year-overview{display:grid;grid-template-columns:repeat(4,1fr)}.year-overview .year-overview-item{min-width:0;min-height:44px;padding:6px;font-size:11px;border-bottom:1px solid var(--line)}
+    .year-overview-item strong{font-size:15px}.year-rail .node-track{gap:18px;padding-right:8px}
+    .project-node-wrap .evidence-panel{margin:6px 0;scroll-margin-top:10px}.evidence-copy .evidence-role{display:block}.evidence-role strong{display:block;margin-bottom:6px}
+    .node-title{font-size:19px}.node-track .project-node-wrap .project-node{padding:13px}.evidence-toggle{background:#e7e6db}
+  }
 </style>

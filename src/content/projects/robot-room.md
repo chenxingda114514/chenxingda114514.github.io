@@ -1,10 +1,17 @@
 ---
 title: Robot Room
 summary: A full-scale, reconfigurable domestic environment that uses lift platforms to support different everyday routines.
+status: Completed
+interests: [Human-robot interaction, Adaptive environments, Participatory design]
+role: Mechanical design and fabrication; sensing and control integration; co-designed and conducted the user study; video, interview, and interaction-log analysis.
+team: Architectural Robotics Lab, Cornell; interdisciplinary research team.
+challenge: Fit three independently controlled platforms into a compact room while preserving stability, safe movement, legroom, and usable configurations.
+testing: Full-scale prototype and study with 40 participants (20 individual, 20 paired). Mechanical load capacity and control accuracy were not quantified.
 endDate: "2026"
-timeLabel: Long-term project · completed around Fall 2026
+timeLabel: Long-term project · completed Fall 2026
 season: autumn
 featuredOrder: 1
+startDate: "2025"
 facets:
   type:
     - Research system

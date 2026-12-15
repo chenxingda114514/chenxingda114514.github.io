@@ -19,21 +19,24 @@ const { title = "Xingda Chen — Personal Website", description = "Research, des
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header wrap">
-      <a class="wordmark" href="/">XINGDA CHEN<span> / PERSONAL WEBSITE</span></a>
+      <a class="wordmark" href="/">XINGDA CHEN</a>
       <nav aria-label="Main navigation">
-        <a href="/#about">About</a>
         <a href="/projects/">Projects</a>
-        <a href="/tools/">Tools</a>
-        <a href="/#contact">Contact</a>
+        <a href="/#research">Research</a>
+        <a href="/life/">Life</a>
+        <a href="/tools/">Skills</a>
+        <a href="/#contact">About & contact</a>
       </nav>
     </header>
-    <main><slot /></main>
+    <main id="main"><slot /></main>
     <footer class="site-footer wrap">
+      <a href="#main">Back to top ↑</a>
       <span>© {new Date().getFullYear()} Xingda Chen</span>
       <a href="https://www.linkedin.com/in/xingda-chen-aa20b23b2" target="_blank" rel="noreferrer">LinkedIn ↗</a>
     </footer>

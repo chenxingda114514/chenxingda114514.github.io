@@ -1,6 +1,12 @@
 ---
 title: LUMI Handheld Assessment Prototype
 summary: A pair of sensor-equipped handles for studying how older adults interpret short tasks about everyday physical and cognitive performance.
+status: Completed
+interests: [Human-device interaction, Accessible assessment, Embedded sensing]
+role: Built grip-force sensing, integrated IMUs, programmed Arduino firmware, and connected the handles to experiment software over BLE.
+team: Cornell research project with an interdisciplinary study team.
+challenge: Connect physical tasks, sensor capture, task software, and an understandable participant-facing results display.
+testing: Eight tasks were implemented. The study involved 10 older adults and interviews; displayed trends and recommendations were simulated, not clinical measurements.
 startDate: "2026"
 timeLabel: Summer 2026
 season: summer

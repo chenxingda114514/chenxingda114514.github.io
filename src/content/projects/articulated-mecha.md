@@ -1,6 +1,7 @@
 ---
 title: Modular Articulated Mecha Model
 summary: A hand-sketched, re-proportioned model designed around articulated joints, modular armor, and FDM-friendly part orientation.
+status: Completed
 startDate: "2021"
 sequence: 3
 facets:
