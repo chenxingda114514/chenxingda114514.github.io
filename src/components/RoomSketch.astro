@@ -1,0 +1,114 @@
+---
+interface Props {compact?: boolean}
+const {compact = false} = Astro.props;
+---
+    <div class:list={["workspace",{compact}]}>
+      <div class="stage">
+        <div class="toolbar"><span>{compact ? "Robot Room" : "Robot Room / 8 × 10 ft"}{compact && <small>Drag a platform ↕</small>}</span><button id="scale" aria-pressed="true">People</button></div>
+        <svg id="space" role="img" aria-label="Isometric room with three independent lifts along the window wall. Height controls follow the drawing."></svg>
+        <noscript><style is:inline>.workspace #space,.workspace section,.workspace .toolbar{display:none}</style><img src="/media/robot-room/room.jpg" width="100%" alt="Robot Room with three raised platforms"/> <a href="/projects/robot-room/">See the built room and mechanism photos.</a></noscript>
+      </div>
+      <section aria-label="Room controls">
+        <div class="line"><h2>{compact ? "Heights" : "Layouts"}</h2><button id="reset">Reset ↺</button></div>
+        <div class="presets">
+          <button data-heights="18,30,18"><svg viewBox="0 0 88 38" aria-hidden="true"><path d="M4 35V21H24V35M29 35V8H59V35M64 35V21H84V35"/></svg>Table for two</button>
+          <button data-heights="27,18,27"><svg viewBox="0 0 88 38" aria-hidden="true"><path d="M4 35V9H24V35M29 35V21H59V35M64 35V9H84V35"/></svg>Two tables</button>
+          <button data-heights="0,0,0"><svg viewBox="0 0 88 38" aria-hidden="true"><path d="M4 35H24M29 35H59M64 35H84"/></svg>Open floor</button>
+        </div>
+        {!compact && <h2>Platform heights</h2>}
+        {!compact && <p>Drag a platform or use the sliders.</p>}
+        <div class="sliders">{[27,37,27].map((limit,i)=><label>
+          <span>P{i+1}</span>
+          <input type="range" min="0" max={limit} step="1" aria-label={`Platform ${i+1} height in inches`}/>
+          <output></output>
+        </label>)}</div>
+        {compact ? <a class="enlarge" href="/room/">Larger view ↗</a> : <button id="share">Copy layout link ↗</button>}
+        <span class="status" role="status"></span>
+      </section>
+    </div>
+<script>
+  import "../room/controls.mjs";
+</script>
+<style>
+  .toolbar,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .toolbar{font:500 13px var(--mono)}
+  p{line-height:1.55}
+  .workspace{display:grid;grid-template-columns:1.65fr 1fr;border:2px solid var(--ink)}
+  .stage{display:flex;flex-direction:column;min-width:0;background:radial-gradient(#c8c6b9 .8px,transparent 1px) 0 0/18px 18px,#faf8ef}
+  .toolbar{padding:12px 20px 0;text-transform:uppercase}
+  button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;padding:0;min-height:42px}
+  #scale{padding:6px 12px;color:var(--ink);background:var(--paper);border:1px solid}
+  #scale[aria-pressed=true]{background:var(--signal-alt)}
+  #space{width:100%;height:clamp(440px,39vw,570px);margin:auto;display:block;--rr-wood:#d9bd95;--rr-wood-light:#ffdfac;--rr-wood-dark:#aa815b;--rr-metal:#f56841;--rr-mechanical-outline:#2e332d}
+  #space :global([data-platform]){touch-action:none;cursor:ns-resize}
+  #space :global([data-platform]:hover),#space :global(.selected){--rr-wood-light:#deeb57}
+  section{background:var(--ink);color:var(--paper);padding:clamp(22px,3vw,46px)}
+  h2{font-size:24px;margin:0;letter-spacing:-.04em}
+  #reset{color:var(--signal-alt);font-weight:700}
+  .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 32px}
+  .presets button{display:grid;justify-items:center;gap:12px;padding:12px 4px 16px;border:1px solid #73766a;font:700 15px var(--sans)}
+  .presets svg{width:82px;stroke:currentColor;stroke-width:3;fill:none}
+  .presets button[aria-pressed=true]{color:var(--ink);background:var(--signal-alt)}
+  section p{font-size:15px;margin:6px 0 14px;color:#d5d6ca}
+  label{display:grid;grid-template-columns:24px 1fr 58px;align-items:center;gap:14px;font:15px var(--mono);min-height:54px;border-top:1px solid #52564c}
+  input{min-width:0;width:100%;margin:0;accent-color:var(--signal-alt);height:42px;cursor:ew-resize}
+  output{text-align:right}
+  #share{margin-top:20px;background:var(--paper);color:var(--ink);width:100%;min-height:48px;font-weight:700}
+  #share:disabled{cursor:wait;opacity:.6}
+  #space :global([data-platform] text){font-size:24px;paint-order:stroke;stroke:#d9bd95;stroke-width:4px}
+  button:hover{outline:2px solid currentColor;outline-offset:2px}
+  section :focus-visible{outline:3px solid white;outline-offset:3px}
+  .status{display:block;font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+  @media(max-width:900px){
+    .workspace{grid-template-columns:1fr}
+    #space :global([data-platform] text){font-size:30px}
+    .stage{position:sticky;top:0;z-index:1;align-self:start}
+    #space{height:auto;aspect-ratio:1.13;max-height:42svh}
+    section :is(input,button){scroll-margin-top:calc(42svh + 60px)}
+    section{padding:14px 18px}
+    .toolbar{font-size:11px;padding:8px 12px 0}
+    .presets{margin:4px 0 18px;gap:8px}
+    .presets button{font-size:14px;gap:6px;padding:7px}
+    .presets svg{width:58px}
+    h2{font-size:21px}label{min-height:46px}
+  }
+  .compact{grid-template-columns:1fr;min-width:0;box-shadow:6px 6px var(--signal)}
+  .compact .stage{position:static}
+  .compact #space{height:auto;aspect-ratio:1.34;max-height:410px}
+  .compact .toolbar{padding:6px 14px 0;font-size:12px}
+  .compact .toolbar span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-weight:700}
+  .compact .toolbar small{font:600 14px var(--sans);text-transform:none;color:#a83116}
+  .compact #scale{min-height:36px;padding:4px 10px}
+  .compact section{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:6px 5% 10px}
+  .compact .line{gap:8px}
+  .compact h2{font-size:16px;letter-spacing:-.02em}
+  .compact #reset,.compact .enlarge{font:600 14px var(--sans)}
+  .compact .enlarge{grid-area:1/2;align-self:center;color:var(--paper);text-decoration:underline;text-underline-offset:4px;padding-block:10px}
+  .compact .presets,.compact .sliders{grid-column:1/-1}
+  .compact .presets{margin:0;gap:10px}
+  .compact .presets button{display:flex;justify-content:center;align-items:center;gap:10px;padding:6px;font-size:14px}
+  .compact .presets svg{width:34px}
+  .compact .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6%;padding-top:8px}
+  .compact label{grid-template-columns:auto auto;gap:0;border:0;font-size:13px}
+  .compact output{grid-area:1/2;color:var(--signal-alt)}
+  .compact input{grid-column:1/-1;height:40px;outline-offset:-1px;margin-top:4px}
+  .compact :is(input,button){scroll-margin-top:12px}
+  .compact .status{display:none}
+  @media(max-width:540px){
+    .compact{margin-right:6px}
+    .compact #space{aspect-ratio:1.12}
+    .compact section{padding-inline:12px;column-gap:10px}
+    .compact label,.compact .toolbar{font-size:11px}
+    .compact h2,.compact #reset,.compact .enlarge{font-size:13px}
+    .compact .presets button{gap:5px;font-size:13px}
+    .compact .presets svg{width:24px}
+  }
+  @media(max-width:370px){.compact .presets svg{display:none}.compact .toolbar{padding-inline:8px}.compact section{column-gap:6px}.compact h2{font-size:12px}}
+  #scale:disabled{background:#eeeade;color:#6a6d62;cursor:default}
+  .presets svg{width:min(70px,95%)}
+  .presets button{align-content:center}
+  .compact .presets button{display:grid;grid-template-rows:18px auto;align-content:start;gap:6px;justify-items:center;line-height:1.1}
+  .compact .presets svg{display:block;width:42px}
+  .compact .presets{gap:6px}
+  @media(max-width:540px){.compact .presets button{font-size:12px;padding:6px 1px}.compact .presets svg{width:32px}}
+</style>

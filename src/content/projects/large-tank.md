@@ -25,13 +25,13 @@ tools:
 cover: /media/large-tank/64344aeb9055967380d1118d080f4a57.jpg
 gallery:
   - src: /media/large-tank/64344aeb9055967380d1118d080f4a57.jpg
-    alt: Large tank model assembled from printed sections on a workbench.
+    alt: "The assembled white and gray model on the workbench, seen from the side."
   - src: /media/large-tank/89e4588825d1ad3a9d7456d380903f0b.jpg
-    alt: Close view of the assembled tank sections and surface finishing.
+    alt: "A three-quarter view of the model on a windowsill."
   - src: /media/large-tank/b438a3542f33d681aaa39ca443a5865b.jpg
-    alt: Printed tank parts during assembly and cleanup.
+    alt: "The assembled model held in one hand, seen from above."
   - src: /media/large-tank/e01a72f6c9599b06f4e6259d3e9375ca.jpg
-    alt: Detail view documenting seams and post-processing on the early model.
+    alt: "An overhead view against a wooden surface showing the gray and white finish."
 ---
 
 ## From direct printing to part separation

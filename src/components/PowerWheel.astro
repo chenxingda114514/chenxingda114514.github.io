@@ -1,0 +1,124 @@
+<section class="drive" aria-labelledby="drive-title" id="powerwheel-drive">
+  <div class="drawing">
+    <svg viewBox="0 0 420 420" role="img" aria-label="An orange drive roller above the rear tire. With grip, the two rotate in opposite directions.">
+      <g fill="none" stroke="currentColor">
+        <path d="M210 14V406M32 244H388" stroke-dasharray="3 5" opacity=".3"/>
+        <g transform="translate(210 244)">
+          <g data-wheel>
+            {Array.from({length:16},(_,i)=><path d="M-5 -9L0 -139L5 -9" stroke-width="1" transform={`rotate(${22.5*i})`}/>)}
+            <circle r="146" stroke-width="28"/>
+            <circle r="155" stroke="#a9aa9d" stroke-width="4" stroke-dasharray="2 8"/>
+            <circle r="136" stroke="var(--paper)" stroke-width="2"/>
+            <path d="M0 -159V-133" stroke="var(--signal-alt)" stroke-width="12"/>
+            <circle r="17" fill="var(--signal-alt)" stroke-width="3"/>
+            <circle r="6" fill="currentColor"/>
+          </g>
+        </g>
+        <g data-arm transform="translate(210 69)">
+          <path d="M-32 0H-92L-105 -13H-183"/>
+          <text x="-182" y="-22">ROLLER</text>
+          <g data-rotor>
+            <circle r="15" fill="var(--signal)" stroke-width="2"/>
+            <path d="M0 0V-14" stroke-width="4"/>
+            <circle r="4" fill="var(--paper)" stroke-width="2"/>
+          </g>
+        </g>
+        <path d="M239 84L270 53H394"/>
+        <text x="273" y="44" data-contact>NO SLIP</text>
+        <path d="M233 241H396" stroke-width="2"/>
+        <text x="270" y="232" class="dimension">Ø 640 mm</text>
+        <path d="M151 351Q210 383 269 351L256 350M269 351L262 363" stroke-width="3" data-arrow/>
+      </g>
+    </svg>
+  </div>
+  <div class="controls">
+    <span class="kicker">PowerWheel / Friction drive</span>
+    <h2 id="drive-title">What turns the tire?</h2>
+    <p>Lift the roller, then bring it back. Try a larger roller at the same motor speed.</p>
+    <div class="buttons">
+      <button type="button" data-lift>Lift roller</button>
+      <button type="button" data-pause>Pause motion</button>
+    </div>
+    <label>Roller diameter <output data-diam>60 mm</output>
+      <input aria-label="Roller diameter in millimeters" type="range" min="40" max="100" step="10" value="60"/>
+    </label>
+    <label>Roller speed <output data-speed>120 rpm</output>
+      <input aria-label="Roller speed in revolutions per minute" type="range" min="0" max="240" step="10" value="120"/>
+    </label>
+    <div class="readout" aria-live="polite">
+      <span>Wheel speed</span><strong data-rpm>11.3 rpm</strong>
+    </div>
+    <p data-lesson>With enough grip, both surfaces move at the same speed where they touch. A larger roller moves more tire per turn.</p>
+    <small>Illustrative dimensions and speeds. The model assumes no slip and ignores coasting. Our team tested roller textures to explore how to maintain grip.</small>
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById("powerwheel-drive")!;
+  const [diameter, speed] = root.querySelectorAll("input");
+  const part = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+  const lift = part("lift"), pause = part("pause");
+  const wheel = part("wheel"), rotor = part("rotor");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let engaged = true, running = !reduced.matches, visible = false;
+  let wheelAngle = 0, rollerAngle = 0, rpm = 0, previous = 0, frame = 0;
+  function animate(now: number) {
+    const dt = Math.min(now - previous, 50) * 0.006;
+    previous = now;
+    rollerAngle = (rollerAngle + speed.valueAsNumber * dt) % 360;
+    wheelAngle = (wheelAngle - rpm * dt) % 360;
+    rotor.setAttribute("transform", `scale(${diameter.valueAsNumber / 60}) rotate(${rollerAngle})`);
+    wheel.setAttribute("transform", `rotate(${wheelAngle})`);
+    frame = requestAnimationFrame(animate);
+  }
+  function update() {
+    const d = diameter.valueAsNumber;
+    rpm = engaged ? speed.valueAsNumber * d / 640 : 0;
+    part("arm").setAttribute("transform", `translate(210 ${84 - d / 4 - (engaged ? 0 : 24)})`);
+    rotor.setAttribute("transform", `scale(${d / 60}) rotate(${rollerAngle})`);
+    part("diam").textContent = d + " mm";
+    part("speed").textContent = speed.value + " rpm";
+    part("rpm").textContent = rpm.toFixed(1) + " rpm";
+    part("contact").textContent = engaged ? "NO SLIP" : "AIR GAP";
+    part("arrow").style.visibility = rpm ? "visible" : "hidden";
+    part("lesson").textContent = engaged
+      ? "With enough grip, both surfaces move at the same speed where they touch. A larger roller moves more tire per turn."
+      : "The gap breaks the friction drive. Even a fast roller can’t turn the tire without contact.";
+    lift.textContent = engaged ? "Lift roller" : "Lower roller";
+    pause.textContent = running ? "Pause motion" : "Play motion";
+    cancelAnimationFrame(frame);
+    if (running && visible && speed.valueAsNumber) {
+      previous = performance.now();
+      frame = requestAnimationFrame(animate);
+    }
+  }
+  lift.onclick = () => { engaged = !engaged; update(); };
+  pause.onclick = () => { running = !running; update(); };
+  reduced.onchange = () => { running = !reduced.matches; update(); };
+  root.addEventListener("input", update);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(root);
+  update();
+</script>
+
+<style>
+  .drive{display:grid;grid-template-columns:1.15fr 1fr;border:2px solid var(--ink);margin-block:32px;background:#fffdf6}
+  .drawing{display:grid;place-items:center;background-color:#e9e8dd;background-image:radial-gradient(#c8c8bd 1px,transparent 1px);background-size:16px 16px}
+  .drawing svg{display:block;width:100%;max-width:560px}
+  text{font:500 15px var(--mono);stroke:none;fill:currentColor}
+  .dimension{paint-order:stroke;stroke:#e9e8dd;stroke-width:5px}
+  .controls{padding:clamp(18px,3vw,46px);border-left:2px solid}
+  .kicker{font:12px var(--mono);text-transform:uppercase}
+  h2{font-size:clamp(30px,3.2vw,48px);line-height:1.04;letter-spacing:-.05em;margin:12px 0}
+  p{font:16px/1.5 var(--sans);margin:12px 0}
+  small{display:block;color:#52554b;font:14px/1.45 var(--sans)}
+  .buttons{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}
+  button{cursor:pointer;flex:1 0 auto;font:700 14px var(--sans);min-height:44px;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:8px}
+  button:first-child{background:var(--signal-alt)}
+  button:hover{box-shadow:3px 3px var(--ink)}
+  label,.readout{display:grid;grid-template-columns:1fr auto;align-items:center;font:600 15px var(--sans)}
+  output{font:14px var(--mono)}
+  input{width:100%;grid-column:1/-1;accent-color:#ba3d1e;cursor:pointer;height:32px;margin:2px 0 10px}
+  .readout{padding:12px;background:var(--ink);color:white;gap:6px}
+  .readout strong{font:500 clamp(17px,2vw,24px) var(--mono);color:var(--signal-alt)}
+  @media(max-width:800px){.drive{grid-template-columns:1fr}.controls{border:0;border-top:2px solid}.drawing svg{max-width:min(360px,34svh)}}
+</style>

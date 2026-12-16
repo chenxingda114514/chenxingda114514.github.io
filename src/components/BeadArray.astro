@@ -1,0 +1,128 @@
+---
+const holes = Array.from({length: 96}, (_, i) => ({x: i % 12, y: Math.floor(i / 12)}));
+---
+<section id="array-demo" class="bead-array" aria-labelledby="bead-title">
+  <div class="bead-panel">
+    <p class="bead-label">Interactive sketch / 8 × 12</p>
+    <h2 id="bead-title">One move, 96 openings</h2>
+    <p>Drag the template or use the arrows to line up all 96 openings. Watch the edges as you move.</p>
+    <div class="bead-status" role="status" aria-atomic="true">
+      <strong>77 / 96</strong> <span>openings aligned</span>
+    </div>
+    <div class="bead-controls" role="group" aria-label="Move the template one position">
+      <button type="button" data-dx="-1" aria-label="Move left">←</button>
+      <button type="button" data-dy="-1" aria-label="Move up">↑</button>
+      <button type="button" data-dy="1" aria-label="Move down">↓</button>
+      <button type="button" data-dx="1" aria-label="Move right">→</button>
+      <button type="button" data-reset>Reset</button>
+    </div>
+    <small>This sketch uses an idealized grid. The count shows how many openings line up at the current position.</small>
+  </div>
+  <div class="bead-figure">
+    <svg viewBox="-3.5 -3.5 18 14" role="img" aria-label="A movable template of 96 rings above a fixed grid of tube positions. Filled rings indicate alignment.">
+      <rect x="-.65" y="-.65" width="12.3" height="8.3" rx=".32" fill="#464942" />
+      {holes.map(({x,y}) => <circle cx={x} cy={y} r=".26" fill="#171916" stroke="#e4e1d5" stroke-width=".055"/>)}
+      <g class="bead-template" transform="translate(1 -1)">
+        <rect x="-.53" y="-.53" width="12.06" height="8.06" rx=".23" fill="#f3f1eb" fill-opacity=".08" stroke="#f3f1eb" stroke-width=".045"/>
+        {holes.map(({x,y}) => <circle cx={x} cy={y} r=".31" fill={x<11 && y>0 ? "#d5df4f" : "none"} stroke={x<11 && y>0 ? "#d5df4f" : "#ff8054"} stroke-width=".09"/>)}
+      </g>
+    </svg>
+    <div class="bead-key"><span>Tube</span><span>Off target</span><span>Aligned</span></div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".bead-array").forEach(root => {
+    const template = root.querySelector<SVGGElement>(".bead-template")!;
+    const rings = template.querySelectorAll("circle");
+    const count = root.querySelector(".bead-status strong")!;
+    const feedback = root.querySelector(".bead-status span")!;
+    const buttons = root.querySelectorAll<HTMLButtonElement>(".bead-controls button");
+    let x = 1, y = -1;
+    const clamp = (n: number) => Math.max(-2, Math.min(2, n));
+    function move(dx: number, dy: number) {
+      x = clamp(x + dx);
+      y = clamp(y + dy);
+      template.setAttribute("transform", `translate(${x} ${y})`);
+      let total = 0;
+      rings.forEach(ring => {
+        const col = ring.cx.baseVal.value + x, row = ring.cy.baseVal.value + y;
+        const hit = col >= 0 && col < 12 && row >= 0 && row < 8;
+        if (hit) total++;
+        ring.setAttribute("fill", hit ? "#d5df4f" : "none");
+        ring.setAttribute("stroke", hit ? "#d5df4f" : "#ff8054");
+      });
+      count.textContent = total + " / 96";
+      feedback.textContent = total === 96 ? "All openings aligned" :
+        "aligned · " + [x && Math.abs(x) + (x > 0 ? " right" : " left"), y && Math.abs(y) + (y > 0 ? " down" : " up")].filter(Boolean).join(", ");
+      buttons.forEach(button => {
+        const blocked = Math.abs(x + Number(button.dataset.dx || 0)) > 2 || Math.abs(y + Number(button.dataset.dy || 0)) > 2;
+        button.setAttribute("aria-disabled", String(blocked));
+      });
+    }
+    buttons.forEach(button => button.addEventListener("click", () => {
+      if (button.hasAttribute("data-reset")) move(1 - x, -1 - y);
+      else move(Number(button.dataset.dx || 0), Number(button.dataset.dy || 0));
+    }));
+    const directions: Record<string, [number, number]> = {ArrowRight:[1,0], ArrowLeft:[-1,0], ArrowDown:[0,1], ArrowUp:[0,-1]};
+    root.querySelector<HTMLElement>(".bead-controls")!.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || !directions[event.key]) return;
+      event.preventDefault();
+      move(...directions[event.key]);
+    });
+    const board = root.querySelector<SVGSVGElement>("svg")!;
+    template.addEventListener("pointerdown", start => {
+      if(!start.isPrimary || start.button!==0) return;
+      const inverse = board.getScreenCTM()!.inverse();
+      const origin = new DOMPoint(start.clientX,start.clientY).matrixTransform(inverse);
+      const startX=x, startY=y;
+      template.setPointerCapture(start.pointerId);
+      template.onpointermove = event => {
+        if(event.pointerId!==start.pointerId) return;
+        const current = new DOMPoint(event.clientX,event.clientY).matrixTransform(inverse);
+        const dx=clamp(startX+Math.round(current.x-origin.x))-x;
+        const dy=clamp(startY+Math.round(current.y-origin.y))-y;
+        if(dx || dy) move(dx,dy);
+      };
+      template.onlostpointercapture=()=>{template.onpointermove=null};
+    });
+    move(0, 0);
+  });
+</script>
+
+<style>
+  .bead-array{display:grid;grid-template-columns:minmax(340px, 2fr) 3fr;margin-block:42px;border:2px solid var(--ink);background:#fffdf6;color:var(--ink)}
+  .bead-panel{align-self:center;padding:clamp(18px,3vw,42px)}
+  .bead-label{font:12px var(--mono);text-transform:uppercase;letter-spacing:.04em;margin:0}
+  h2{font:800 clamp(28px,3vw,42px)/1.03 var(--sans);letter-spacing:-.05em;margin:14px 0}
+  p{font:16px/1.5 var(--sans)}
+  small{display:block;font:13px/1.5 var(--sans);color:#52564a}
+  .bead-status{display:grid;gap:3px;margin-top:24px;font:13px var(--mono)}
+  .bead-status strong{font:800 34px/1.1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .bead-controls{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0 20px}
+  button{border:1px solid var(--ink);background:transparent;color:inherit;min-width:44px;min-height:44px;font-size:21px;cursor:pointer}
+  button[data-reset]{padding:0 9px;font:13px var(--mono)}
+  button[aria-disabled=true]{opacity:.4;cursor:default}
+  button:not([aria-disabled=true]):hover{background:var(--signal-alt)}
+  button:focus-visible{outline:3px solid #b83417;outline-offset:1px}
+  .bead-figure{display:grid;align-content:center;background:#1c1f1a;color:#fffdf6;padding-block:16px 24px}
+  svg{display:block;width:100%;max-height:495px}
+  .bead-template{cursor:grab;touch-action:none;user-select:none}
+  .bead-template:active{cursor:grabbing}
+  .bead-key{display:flex;justify-content:center;gap:10px 16px;flex-wrap:wrap;font:12px var(--mono)}
+  .bead-key span{display:flex;align-items:center;gap:6px}
+  .bead-key span::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #e4e1d5}
+  .bead-key span:nth-child(2)::before{border-color:#ff8054}
+  .bead-key span:last-child::before{background:#d5df4f;border-color:#d5df4f}
+  @media(max-width:760px){
+    .bead-array{grid-template-columns:1fr}
+    .bead-panel{display:contents}
+    .bead-figure{grid-row:4}
+    .bead-panel>*{margin-inline:14px}
+    .bead-label{margin-top:20px}
+    .bead-panel p:not(.bead-label){margin-top:0}
+    .bead-panel small{margin-bottom:18px}
+    .bead-controls{gap:4px}
+    button[data-reset]{padding-inline:6px}
+  }
+</style>

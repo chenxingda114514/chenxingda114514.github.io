@@ -35,9 +35,9 @@ tools:
 cover: /media/robot-room/room.jpg
 gallery:
   - src: /media/robot-room/room.jpg
-    alt: Robot Room lift platforms in a raised configuration.
+    alt: "All three platforms raised in Robot Room. The two smaller surfaces are labeled 1 and 2, and the larger surface is labeled 3."
   - src: /media/robot-room/mechanism-detail.png
-    alt: Lift mechanism, draw-wire sensors, and control interface.
+    alt: "Two annotated lift photos identify the actuators in red and height sensors in green. The control interface appears at right."
 ---
 
 ## The system

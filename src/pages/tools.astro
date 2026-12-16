@@ -1,4 +1,5 @@
 ---
+import { demos } from "../data/demos";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const printers = [
@@ -29,12 +30,19 @@ const links: Record<string, { label: string; href: string }[]> = {
 <BaseLayout title="Tools & Skills — Xingda Chen" description="A timeline of 3D printers and an index of software, fabrication, and technical skills.">
   <section class="page-intro wrap tools-intro">
     <p class="eyebrow">TOOLS & SKILLS</p>
-    <h1>What I use<br /><em>to make things.</em></h1>
-    <p class="intro"><a href="/projects/robot-room/#my-contribution">Feedback control in Robot Room ↗</a><br /><a href="/projects/lumi/">Grip sensing and BLE in LUMI ↗</a><br /><a href="/projects/powerwheel/">Drive selection and roller tests in PowerWheel ↗</a></p>
+    <div><h1>What I use<br /><em>to make things.</em></h1>
+      <div class="jump"><a href="#skills">Skills index ↓</a><a href="#printers">3D printers ↓</a></div>
+    </div>
+    <nav class="experiments" aria-label="Interactive mechanisms">
+      {Object.values(demos).map(demo=><a href={demo.href}><span>{demo.topic}</span>{demo.prompt} ↗</a>)}
+    </nav>
   </section>
 
   <section class="tools-section wrap" id="skills">
     <div class="tools-section-heading"><p class="eyebrow">01 / SKILLS INDEX</p><h2>Software, tools & methods.</h2></div>
+    <div class="examples"><a href="/projects/robot-room/#my-contribution">Feedback control in Robot Room ↗</a>
+      <a href="/projects/lumi/">Grip sensing and BLE in LUMI ↗</a>
+      <a href="/projects/powerwheel/">PowerWheel roller tests ↗</a></div>
     <div class="skill-groups">
       {skillGroups.map((group) => <section class="skill-group">
         <h3>{group.title}</h3>
@@ -74,4 +82,18 @@ const links: Record<string, { label: string; href: string }[]> = {
   .skill-group li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-top:1px solid #e0e1da;padding:11px 0;font-size:15px}
   .skill-group li span{min-width:145px}
   @media(max-width:700px){.tools-intro{padding-block:60px 42px}.tools-section{padding-block:42px 52px}.tools-section-heading{grid-template-columns:1fr;gap:12px}.printer-timeline{margin-left:0}.printer-entry{grid-template-columns:62px 1fr;gap:16px}.skill-groups{grid-template-columns:1fr}.skill-group{padding:19px}.skill-group li span{min-width:125px}}
-.tools-intro{padding-block:32px}.tools-intro .intro a{display:inline-block;color:var(--ink);padding-block:8px;text-underline-offset:4px}.tools-intro .intro{max-width:100%}</style>
+  .tools-intro{padding-block:38px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px}
+  .tools-intro .eyebrow{justify-self:start;grid-column:1/-1;margin:0}
+  .tools-intro h1{font-size:clamp(42px,5.4vw,78px);margin:0}
+  .jump{display:flex;gap:22px;margin-top:20px}.jump a{color:inherit;font-weight:700;text-underline-offset:5px;padding-block:10px}
+  .tools-intro h1 em{color:#b83417}
+  .experiments{display:grid;background:var(--ink);padding:0 26px;box-shadow:6px 6px var(--signal)}
+  .experiments a{display:block;padding:16px 0;color:var(--paper);text-decoration:none;font-size:clamp(18px,1.8vw,23px);font-weight:700;line-height:1.2;letter-spacing:-.035em}
+  .experiments a+a{border-top:1px solid #73766a}
+  .experiments a:hover,.experiments span{color:var(--signal-alt)}
+  .experiments span{display:block;font:12px var(--mono);letter-spacing:.02em;margin-bottom:10px;text-transform:uppercase}
+  .examples{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:25px}
+  .examples a{color:inherit;font-weight:600;text-underline-offset:4px;padding-block:9px}
+  .skill-group{border-radius:0;border:1px solid var(--ink)}
+  @media(max-width:760px){.tools-intro{grid-template-columns:1fr;gap:18px}.experiments{margin-right:6px;padding:0 18px}.experiments a{padding-block:16px}}
+</style>

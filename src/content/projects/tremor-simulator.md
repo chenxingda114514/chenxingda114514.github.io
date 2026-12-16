@@ -2,14 +2,14 @@
 title: "ParkinSims — Parkinson’s Tremor Simulator"
 summary: Five wrist-mounted servos tug on individual fingers while leaving the palm and fingertips free to grasp objects. We built this wearable so designers could experience how periodic pulls affect everyday tasks.
 status: Tested prototype
-cover: /media/tremor-simulator/assembly.jpg
+cover: /media/tremor-simulator/wrist.jpg
 gallery:
   - src: /media/tremor-simulator/wrist.jpg
-    alt: Five cables run from the wrist modules to individual finger loops.
+    alt: "The wearable from fingertips to forearm, showing five finger loops, wrist modules and the electronics on the forearm plate."
   - src: /media/tremor-simulator/loops.jpg
-    alt: Hooks attach to adjustable loops behind the fingertips, leaving the pads free.
+    alt: "Two finger loops with black straps, transparent tabs and metal hooks. The fingertips remain uncovered."
   - src: /media/tremor-simulator/strap.jpg
-    alt: A forearm strap anchors the support plate and connects to the wrist assembly.
+    alt: "Side view of the support plate strapped to the forearm, with connecting straps extending toward the wrist."
 interests: [Haptics, Wearable devices, Human-centered engineering]
 role: I designed and built the mechanical system, including the cable tensioners, actuator housings, mounts and wearable supports. I wrote most of the report from the introduction through system design.
 team: We were a three-person team at Cornell. One teammate led the experiments. The other developed the web controls and integrated the sensors.

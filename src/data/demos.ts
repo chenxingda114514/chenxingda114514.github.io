@@ -1,0 +1,8 @@
+// Shared entry points for the home page, project archive and skills index.
+export const demos: Record<string, { href: string; action: string; topic: string; prompt: string }> = {
+  "robot-room": {href:"/room/", action:"Try the room", topic:"Room scale / Robot Room", prompt:"Raise a floor into a table"},
+  "home-plus": {href:"/projects/home-plus/#joint-demo", action:"Try the joint", topic:"Joint control / Home+", prompt:"Find the slack in a gearbox"},
+  "powerwheel": {href:"/projects/powerwheel/#powerwheel-drive", action:"Run the drive", topic:"Friction drive / PowerWheel", prompt:"Lift a roller off a moving tire"},
+  "tremor-simulator": {href:"/projects/tremor-simulator/#cable-demo", action:"Pull the cable", topic:"Hand scale / ParkinSims", prompt:"Trace a cable from wrist to finger"},
+  "steel-bead-loader": {href:"/projects/steel-bead-loader/#array-demo", action:"Align the grid", topic:"Fabrication / Steel-bead loader", prompt:"Line up 96 openings"},
+};

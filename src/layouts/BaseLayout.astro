@@ -6,6 +6,7 @@ interface Props {
   description?: string;
 }
 
+const path = Astro.url.pathname;
 const { title = "Xingda Chen — Personal Website", description = "Research, design, engineering, and projects by Xingda Chen." } = Astro.props;
 ---
 
@@ -17,6 +18,7 @@ const { title = "Xingda Chen — Personal Website", description = "Research, des
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f3f1eb" />
     <title>{title}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1efe7'/%3E%3Cpath fill='%23171916' d='M16 5h13l-7 22H9z'/%3E%3Cpath fill='%23f15b37' d='M10 5h11l-7 22H3z'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -27,10 +29,10 @@ const { title = "Xingda Chen — Personal Website", description = "Research, des
     <header class="site-header wrap">
       <a class="wordmark" href="/">XINGDA CHEN</a>
       <nav aria-label="Main navigation">
-        <a href="/projects/">Projects</a>
+        <a href="/projects/" aria-current={path === "/projects/" ? "page" : path.startsWith("/projects/") || path === "/room/" ? "location" : undefined}>Projects</a>
         <a href="/#research">Research</a>
-        <a href="/life/">Life</a>
-        <a href="/tools/">Skills</a>
+        <a href="/life/" aria-current={path === "/life/" ? "page" : undefined}>Life</a>
+        <a href="/tools/" aria-current={path === "/tools/" ? "page" : undefined}>Skills</a>
         <a href="/#contact">About & contact</a>
       </nav>
     </header>
@@ -42,3 +44,7 @@ const { title = "Xingda Chen — Personal Website", description = "Research, des
     </footer>
   </body>
 </html>
+
+<style>
+  .site-header nav a[aria-current]{box-shadow:inset 0 -3px var(--signal)}
+</style>

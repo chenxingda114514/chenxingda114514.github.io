@@ -1,0 +1,126 @@
+---
+const ticks = Array.from({length:33},(_,i)=>5*i-80);
+---
+<section class="joint" id="joint-demo" aria-labelledby="joint-question">
+  <div class="dial">
+    <svg viewBox="0 0 460 326" role="img" aria-label="A dashed line shows the target. The solid arm shows the joint angle. The orange pin moves through the free space in a slot when direction reverses.">
+      <path d="M33 262a197 197 0 0 1 394 0" stroke="#888d80" stroke-width="1" fill="none"/>
+      {ticks.map(a=><g transform={`rotate(${a} 230 262)`}>
+        <path d={a%20===0?"M230 65v18":"M230 65v8"} stroke={a===0?"#bc3419":"#202421"} stroke-width={a%20===0?3:1}/>
+        {a%20===0 && <text x="230" y="49" transform={`rotate(${-a} 230 44)`} text-anchor="middle">{a}°</text>}
+      </g>)}
+      <path d="M153 306h154l-18-35H171Z" fill="#777d72" stroke="#171916" stroke-width="3"/>
+      <g data-joint transform="rotate(22 230 262)">
+        <path d="M207 259l7-154a16 16 0 0 1 32 0l7 154Z" stroke="#171916" stroke-width="4" fill="#d5df4f"/>
+        <path d="M230 134v80" stroke="#929932" stroke-width="6"/>
+        <circle cx="230" cy="106" r="7" fill="#171916"/>
+        <circle cx="230" cy="262" r="48" fill="#fffdf6" stroke="#171916" stroke-width="4"/>
+        <path d="M221.7 223a40 40 0 0 1 16.6 0" stroke="#171916" stroke-linecap="round" stroke-width="15" fill="none"/>
+        <circle cx="230" cy="262" r="19" stroke="#171916" stroke-width="3" fill="#d5df4f"/>
+        <path d="M230 251v11h8" stroke="#171916" stroke-width="4" fill="none"/>
+      </g>
+      <g data-mark transform="rotate(34 230 262)">
+        <path d="M230 64V205" stroke="#b53016" stroke-dasharray="8 5" stroke-width="3"/>
+        <path d="M220 60h20l-10 14Z" fill="#b53016"/>
+      </g>
+      <circle data-pin transform="rotate(34 230 262)" cx="230" cy="222" r="5.5" fill="#ff7143"/>
+    </svg>
+    <div class="readings">
+      <span>Target <b data-target>34°</b></span>
+      <span>Joint <b data-angle>22°</b></span>
+      <span>Offset <b data-error>12°</b></span>
+    </div>
+  </div>
+  <div class="controls">
+    <span class="eyebrow">Home+ / Backlash</span>
+    <h2 id="joint-question">The motor moved.<br/>Did the arm?</h2>
+    <p>Drag along the dial, then reverse slowly. The orange pin crosses the gap before it pushes the arm back.</p>
+    <label for="aim">Target angle</label>
+    <input id="aim" type="range" min="-60" max="60" value="34" step="1"/>
+    <div class="modes" role="group" aria-label="Feedback location">
+      <button aria-pressed="true" data-mode="motor">Motor only</button>
+      <button aria-pressed="false" data-mode="joint">Joint feedback</button>
+    </div>
+    <p class="result" role="status">The motor reached its target. The joint stopped short.</p>
+    <small>Illustrative angles with exaggerated play. I added an encoder at the output shaft on Home+ to measure the joint directly.</small>
+  </div>
+</section>
+<script>
+  const root=document.querySelector<HTMLElement>("#joint-demo")!;
+  const aim=root.querySelector<HTMLInputElement>("#aim")!;
+  const modes=root.querySelectorAll<HTMLButtonElement>("[data-mode]");
+  const result=root.querySelector<HTMLElement>(".result")!;
+  // Pin-in-slot analogy in equivalent joint degrees. Ignore inertia and loads.
+  const halfGap=12;
+  let angle=22, pin=34, feedback=false;
+  function update(){
+    const target=aim.valueAsNumber;
+    const previous=angle;
+    if(feedback){
+      // Ideal settled state after the controller takes up the slack.
+      if(target!==angle)pin=target+Math.sign(target-angle)*halfGap;
+      angle=target;
+    }else{
+      pin=target;
+      angle=Math.max(pin-halfGap,Math.min(angle,pin+halfGap));
+    }
+    for(const [key,a] of Object.entries({joint:angle,mark:target,pin})){
+      root.querySelector('[data-'+key+']')!.setAttribute("transform",`rotate(${a} 230 262)`);
+    }
+    for(const [key,a] of Object.entries({angle,target,error:Math.abs(angle-target)})){
+      root.querySelector('[data-'+key+']')!.textContent=a+"°";
+    }
+    aim.setAttribute("aria-valuetext",target+" degrees, joint "+angle+" degrees");
+    const message=feedback?"With ideal feedback, the motor takes up the slack until the joint reaches the target.":
+      angle===target?"The arm and target line up. Reverse direction to feel the play.":
+      angle===previous?"The pin moved inside the gap. The arm stayed still.":
+      "The pin is pushing the arm. The joint follows with an offset.";
+    if(result.textContent!==message)result.textContent=message;
+  }
+  aim.addEventListener("input",update);
+  const dial=root.querySelector("svg")!;
+  dial.addEventListener("pointerdown",start=>{
+    if(!start.isPrimary || start.button!==0)return;
+    const turn=(e:PointerEvent)=>{
+      if(e.pointerId!==start.pointerId)return;
+      const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(dial.getScreenCTM()!.inverse());
+      const dx=pt.x-230,dy=262-pt.y;
+      if(dy<0||Math.hypot(dx,dy)<55)return;
+      const degrees=Math.max(-60,Math.min(60,Math.round(Math.atan2(dx,dy)*180/Math.PI)));
+      if(aim.valueAsNumber===degrees)return;
+      aim.valueAsNumber=degrees;
+      update();
+    };
+    dial.setPointerCapture(start.pointerId);
+    dial.onpointermove=turn;
+    dial.onlostpointercapture=()=>{dial.onpointermove=null};
+    turn(start);
+  });
+  modes.forEach(button=>button.addEventListener("click",()=>{
+    if(button.getAttribute("aria-pressed")==="true")return;
+    feedback=button.dataset.mode==="joint";
+    modes.forEach(other=>other.setAttribute("aria-pressed",String(other===button)));
+    update();
+  }));
+</script>
+<style>
+  .joint{display:grid;grid-template-columns:1.1fr 1fr;border:2px solid var(--ink);background:#e8e6dc}
+  .dial{display:grid;align-content:center;padding:4%}
+  svg{width:100%;display:block;touch-action:none;cursor:crosshair;user-select:none}text{font:15px var(--mono)}
+  .readings{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:16px;border-top:1px solid #a7aa9d;font:13px var(--mono)}
+  .readings b{display:block;font:800 clamp(22px,3vw,36px) var(--sans)}
+  .readings span:first-child{color:#a83216}
+  .controls{background:var(--ink);color:var(--paper);padding:clamp(22px,3.2vw,44px)}
+  .controls .eyebrow{color:var(--signal-alt);font:12px var(--mono)}
+  .controls h2{font-size:clamp(30px,3.2vw,46px);margin:14px 0;letter-spacing:-.045em;line-height:1.05}
+  .controls p{font-size:17px;line-height:1.45;margin:12px 0 22px}
+  label{font:13px var(--mono)}
+  input{width:100%;height:40px;margin:0;accent-color:var(--signal-alt);cursor:ew-resize}
+  .modes{display:flex;gap:7px}
+  button{flex:1;border:1px solid #8b8f83;background:none;color:inherit;min-height:46px;font:700 15px var(--sans);cursor:pointer}
+  button[aria-pressed=true]{background:var(--signal-alt);color:var(--ink)}
+  :is(button,input):focus-visible{outline:2px solid white;outline-offset:2px}
+  .controls .result{min-height:3em;color:var(--signal-alt);font-size:16px}
+  small{display:block;font-size:14px;line-height:1.55;color:#d4d5cd}
+  @media(max-width:800px){.joint{grid-template-columns:1fr}.dial{padding:12px}svg{max-height:34svh}.controls{padding:20px}.controls h2{font-size:27px}.controls p{font-size:15px;margin-block:10px}.readings{padding-top:6px}.modes button{font-size:13px}}
+</style>

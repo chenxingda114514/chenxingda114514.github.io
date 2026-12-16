@@ -21,12 +21,12 @@ tools:
   - SketchUp
   - Dremel 3D20
   - Ultimaker Cura
-cover: /media/small-tank/0959c9543e31e5dc8806276a3ba843a3.jpg
+cover: /media/small-tank/833e73cab58c266f4d95732c3064788c.jpg
 gallery:
-  - src: /media/small-tank/0959c9543e31e5dc8806276a3ba843a3.jpg
-    alt: Early small tank print held in hand, showing its compact scale and support-heavy underside.
   - src: /media/small-tank/833e73cab58c266f4d95732c3064788c.jpg
-    alt: Small tank print with visible support and early surface cleanup.
+    alt: "The complete white model on a blue mat, seen from above."
+  - src: /media/small-tank/0959c9543e31e5dc8806276a3ba843a3.jpg
+    alt: "The same model resting in my palm for scale."
 ---
 
 ## First lessons in FDM printing

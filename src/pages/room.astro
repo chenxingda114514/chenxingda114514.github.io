@@ -1,0 +1,31 @@
+---
+import RoomSketch from "../components/RoomSketch.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Virtual Robot Room — Xingda Chen" description="Reconfigure three lift platforms in a virtual 8 × 10 ft room. Try a table for two, then bring the surfaces back to floor level.">
+  <div class="lab wrap">
+    <header>
+      <div><a href="/projects/robot-room/">← Robot Room project</a><h1>Rearrange the room.</h1></div>
+      <p>Share lunch, use separate tables for lunch and work, or clear the floor. Which surfaces need to move?</p>
+    </header>
+    <RoomSketch />
+    <div class="note"><p>Heights are measured from the finished floor. The people and activities illustrate possible uses. Link lengths and motion speed are illustrative.</p>
+    <a href="/projects/robot-room/#my-contribution">How I built the lifts ↗</a></div>
+  </div>
+</BaseLayout>
+<style>
+  .lab{padding-block:34px 48px}
+  header,.note{display:flex;align-items:center;justify-content:space-between;gap:18px}
+  header{align-items:end;margin-bottom:26px}
+  a{color:inherit;text-underline-offset:4px;font-weight:700}
+  header a{font:500 13px var(--mono)}
+  h1{font-size:clamp(38px,5vw,72px);letter-spacing:-.065em;line-height:1.04;margin:16px 0 0}
+  p{margin:0;line-height:1.55}
+  header p{max-width:36ch;font-size:18px}
+  .note{margin-top:18px;font-size:15px}.note p{max-width:70ch}
+  @media(max-width:900px){
+    header,.note{align-items:start;flex-direction:column;gap:12px}
+    header p{max-width:54ch;font-size:16px}
+    .lab{padding-top:20px}header{margin-bottom:16px}
+  }
+</style>
