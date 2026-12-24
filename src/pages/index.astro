@@ -8,6 +8,7 @@ const projects = await getCollection("projects");
 const byId = (id: string) => projects.find(p => p.id === id)!;
 const room = byId("robot-room");
 const work = [
+  ["study-bunny","Social robotics","How do you teach a plush rabbit to hop?","I built seven joints into a toy rabbit. When it kept tipping over, I used a keyframe editor to change how its front and hind legs moved together."],
   ["home-plus","Control","Where should I measure the motion?","Gearbox play meant the motor command couldn’t tell me the arm’s final angle. I put an encoder on the output shaft and used that measurement to correct the joint."],
   ["semg-wearable-mount","Wearable sensing","How do you keep 128 sensors in order?","I designed holders that snap onto flexible straps. Researchers could group sensors by body region and keep each group together between sessions."],
   ["powerwheel","Mechanical design","What would make an e-bike conversion easier to install?","I led a five-person team exploring a friction drive. We tested roller surfaces and chose a rear mount to limit the effect on steering."],
@@ -39,7 +40,7 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
     <section id="capabilities" class="block">
       <div class="bar"><h2>Selected work</h2><a href="/projects/">All {projects.length} projects ↗</a></div>
       {work.map(([id,area,question,answer],i)=><article class="case">
-        <div class="drawing"><DesignSketch project={id}/></div>
+        <div class="drawing">{id==="study-bunny" ? <img src={byId(id).data.cover} alt="Bun on the lab table" loading="lazy" style="width:100%;display:block;aspect-ratio:4/3;object-fit:cover"/> : <DesignSketch project={id}/>}</div>
         <div class="case-name"><span class="stamp">0{i+2} / {area}</span>
           <h3><a href={`/projects/${id}/`}>{byId(id).data.title}</a></h3>
         </div>

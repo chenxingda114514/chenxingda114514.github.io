@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import DesignSketch from "../../components/DesignSketch.astro";
+import BunMotion from "../../components/BunMotion.astro";
 import JointPlay from "../../components/JointPlay.astro";
 import PowerWheel from "../../components/PowerWheel.astro";
 import BeadArray from "../../components/BeadArray.astro";
@@ -26,6 +27,8 @@ const connections: Record<string, [string, string, string]> = {
   "tremor-simulator": ["/#research", "Research interests", "When should a wearable stop helping?"]
 };
 const next = connections[project.id];
+const bun = project.id === "study-bunny";
+const photos = gallery.filter(image => image.src !== cover && (!bun || image.src !== "/media/study-bunny/frame.webp"));
 const concepts: Record<string, [string,string]> = {
   "semg-wearable-mount": ["Keep the group together", "Each sensor fits into a rigid holder on a flexible strap. The strap keeps the holders in order when the band comes off."],
 };
@@ -48,6 +51,14 @@ const facetGroups = [
       <h1>{title}</h1><p class="detail-summary">{summary}</p>
     </header>
     {project.id === "robot-room" && <nav class="project-shortcuts" aria-label="Robot Room page sections"><a href="#contribution">My role</a><a href="/room/">Try the virtual room ↗</a><a href="/media/robot-room/robot-room-study-overview.html">Study presentation ↗</a><a href="#project-photos">Photos</a></nav>}
+    {bun && <>
+      <nav class="project-shortcuts" aria-label="Study Bunny sections"><a href="#bun-demo">Play the hop ↓</a><a href="#project-photos">Build photos ↓</a></nav>
+      <div class="bun-pair">{gallery.slice(0,2).map(image=><figure>
+        <a href={image.src} class="cover-link"><img src={image.src} alt={image.alt}/></a>
+        <figcaption>{image.alt}</figcaption>
+      </figure>)}</div>
+      <BunMotion />
+    </>}
     {project.id === "home-plus" && <JointPlay />}
     {project.id === "powerwheel" && <PowerWheel />}
     {project.id === "steel-bead-loader" && <BeadArray />}
@@ -57,7 +68,7 @@ const facetGroups = [
         <h2>{concept[0]}</h2><p>{concept[1]}</p>
       </figcaption>
     </figure>}
-    {cover && <figure class="full-view"><a class="cover-link" href={cover}><img class="detail-cover" src={cover} alt={gallery.find(image => image.src === cover)?.alt ?? title} /></a>
+    {cover && !bun && <figure class="full-view"><a class="cover-link" href={cover}><img class="detail-cover" src={cover} alt={gallery.find(image => image.src === cover)?.alt ?? title} /></a>
       <figcaption>{gallery.find(image => image.src === cover)?.alt ?? title}</figcaption>
     </figure>}
     {project.id === "tremor-simulator" && <ParkinSims />}
@@ -79,7 +90,7 @@ const facetGroups = [
         <div class="detail-links"><a class="text-link" href="/#contact">Contact me <span>↗</span></a>{interests.map((interest) => <a class="interest-link" href={`/projects/?interest=${encodeURIComponent(interest)}`}>{interest}</a>)}</div>
       </div>
     </div>
-    {gallery.some(image => image.src !== cover) && <section class="media-section project-gallery" id="project-photos"><p class="eyebrow">PROJECT PHOTOS / SELECT TO ENLARGE</p><div class="gallery-grid">{gallery.filter(image => image.src !== cover).map((image) => <figure><a href={image.src} aria-label={`Open full image — ${image.alt}`}><img src={image.src} alt={image.alt} loading="lazy" /></a><figcaption>{image.alt}</figcaption></figure>)}</div></section>}
+    {photos.length > 0 && <section class="media-section project-gallery" id="project-photos"><p class="eyebrow">PROJECT PHOTOS / SELECT TO ENLARGE</p><div class="gallery-grid">{photos.map((image) => <figure><a href={image.src} aria-label={`Open full image — ${image.alt}`}><img src={image.src} alt={image.alt} loading="lazy" /></a><figcaption>{image.alt}</figcaption></figure>)}</div></section>}
     {project.id === "robot-room" && <section class="media-section presentation-section" id="robot-room-presentation"><p class="eyebrow">INTERACTIVE PRESENTATION / STUDY OVERVIEW</p><p class="presentation-intro">A short presentation covering the small-space problem, the Robot + Room concept, research questions, and a virtual study activity using the activity wheel. Project background is summarized in text above.</p><div class="presentation-frame"><iframe src="/media/robot-room/robot-room-study-overview.html" title="Robot Room study overview" loading="lazy" allowfullscreen></iframe></div><p class="presentation-open"><a class="text-link" href="/media/robot-room/robot-room-study-overview.html" target="_blank" rel="noreferrer">Open the presentation in a new tab <span>↗</span></a></p></section>}
     {externalUrl && <p class="external-resource"><a class="text-link" href={externalUrl} target="_blank" rel="noreferrer">Read the publication <span>↗</span></a></p>}
     {milestones.length > 0 && <section class="media-section project-milestones"><p class="eyebrow">PROJECT TIMELINE</p><ol>{milestones.map((milestone) => <li><time>{milestone.date}</time><div><strong>{milestone.title}</strong>{milestone.detail && <p>{milestone.detail}</p>}</div></li>)}</ol></section>}
@@ -94,6 +105,13 @@ const facetGroups = [
 </BaseLayout>
 
 <style>
+  .bun-pair{display:grid;grid-template-columns:1.52fr 1fr;gap:18px;margin:20px 0 38px}
+  .bun-pair figure{margin:0;min-width:0}
+  .bun-pair img{display:block;width:100%;height:clamp(300px,42vw,540px);object-fit:contain;background:white;border:1px solid var(--ink)}
+  .bun-pair figure:first-child img{object-fit:cover}
+  .bun-pair figcaption{font-size:15px;line-height:1.5;margin-top:10px}
+  @media(max-width:680px){.bun-pair{grid-template-columns:1fr}.bun-pair img{height:auto;max-height:420px}}
+
   .concept{display:grid;grid-template-columns:36% 1fr;align-items:center;margin:0;background:#e7e5dc}
   .concept figcaption{padding:clamp(20px,4vw,56px);max-width:62ch}
   .concept h2{margin:12px 0;font-size:clamp(26px,3vw,40px);letter-spacing:-.05em;line-height:1.1}
