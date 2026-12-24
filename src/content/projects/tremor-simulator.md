@@ -10,6 +10,10 @@ gallery:
     alt: "Two finger loops with black straps, transparent tabs and metal hooks. The fingertips remain uncovered."
   - src: /media/tremor-simulator/strap.jpg
     alt: "Side view of the support plate strapped to the forearm, with connecting straps extending toward the wrist."
+  - src: /media/tremor-simulator/wearable-side.webp
+    alt: "The wearable from the side, showing the wrist modules, their wiring and the forearm-mounted power bank."
+  - src: /media/tremor-simulator/forearm-electronics.webp
+    alt: "Close-up of the breadboard, ESP32 and wiring on the forearm plate."
 interests: [Haptics, Wearable devices, Human-centered engineering]
 role: I designed and built the mechanical system, including the cable tensioners, actuator housings, mounts and wearable supports. I wrote most of the report from the introduction through system design.
 team: We were a three-person team at Cornell. One teammate led the experiments. The other developed the web controls and integrated the sensors.
@@ -38,6 +42,10 @@ The spring-loaded reel lets the wearer draw out cable and takes up slack as the 
 ## Keeping the modules in place
 
 With just a wrist strap, the modules shifted when the cables tightened. We added a forearm strap and adjustable straps connecting it to the wrist. The team’s controller also used a forearm motion sensor to reduce the commanded pull during voluntary movement.
+
+## How the team controlled the pull
+
+The team built a wireless browser interface to adjust the frequency and amplitude of the servo commands and the threshold for detecting voluntary movement. The ESP32 coordinated the five channels. When the forearm IMU detected motion above the threshold, the controller reduced the commanded pull.
 
 ## What the team measured
 
