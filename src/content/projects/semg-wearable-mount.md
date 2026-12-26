@@ -1,6 +1,12 @@
 ---
 title: Modular sEMG Wearable Mount
 summary: Clip-on mounts keep 128 muscle sensors organized by body region. Flexible straps let researchers handle a whole group of sensors together.
+cover: /media/semg-mount/clips.webp
+gallery:
+  - src: /media/semg-mount/clips.webp
+    alt: "Each green clip holds one sensor. The black links let the row bend into a band."
+  - src: /media/semg-mount/bands.webp
+    alt: "Three bands on an arm keep the sensors grouped even as the wires fan out."
 status: Completed
 interests: [Wearable interfaces, Human-centered engineering, Digital fabrication]
 role: Designed modular PLA sensor holders and TPU straps with a shared interface in SolidWorks; printed and iterated prototypes.

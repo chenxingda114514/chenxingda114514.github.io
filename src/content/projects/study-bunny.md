@@ -1,5 +1,5 @@
 ---
-title: Study Bunny
+title: Bun-E
 summary: Bun is a seven-joint plush robot that pairs with an iPad. A raised ear signals listening, and a sequence of leg movements lets Bun hop forward on a tabletop.
 status: Tested prototype
 startDate: "2026"

@@ -28,7 +28,8 @@ const connections: Record<string, [string, string, string]> = {
 };
 const next = connections[project.id];
 const bun = project.id === "study-bunny";
-const photos = gallery.filter(image => image.src !== cover && (!bun || image.src !== "/media/study-bunny/frame.webp"));
+const parkin = project.id === "tremor-simulator";
+const photos = gallery.filter(image => (parkin || image.src !== cover) && (!bun || image.src !== "/media/study-bunny/frame.webp"));
 const concepts: Record<string, [string,string]> = {
   "semg-wearable-mount": ["Keep the group together", "Each sensor fits into a rigid holder on a flexible strap. The strap keeps the holders in order when the band comes off."],
 };
@@ -52,7 +53,7 @@ const facetGroups = [
     </header>
     {project.id === "robot-room" && <nav class="project-shortcuts" aria-label="Robot Room page sections"><a href="#contribution">My role</a><a href="/room/">Try the virtual room ↗</a><a href="/media/robot-room/robot-room-study-overview.html">Study presentation ↗</a><a href="#project-photos">Photos</a></nav>}
     {bun && <>
-      <nav class="project-shortcuts" aria-label="Study Bunny sections"><a href="#bun-demo">Play the hop ↓</a><a href="#project-photos">Build photos ↓</a></nav>
+      <nav class="project-shortcuts" aria-label="Bun-E sections"><a href="#bun-demo">Play the hop ↓</a><a href="#project-photos">Build photos ↓</a></nav>
       <div class="bun-pair">{gallery.slice(0,2).map(image=><figure>
         <a href={image.src} class="cover-link"><img src={image.src} alt={image.alt}/></a>
         <figcaption>{image.alt}</figcaption>
@@ -68,10 +69,10 @@ const facetGroups = [
         <h2>{concept[0]}</h2><p>{concept[1]}</p>
       </figcaption>
     </figure>}
-    {cover && !bun && <figure class="full-view"><a class="cover-link" href={cover}><img class="detail-cover" src={cover} alt={gallery.find(image => image.src === cover)?.alt ?? title} /></a>
+    {cover && !bun && !parkin && <figure class="full-view"><a class="cover-link" href={cover}><img class="detail-cover" src={cover} alt={gallery.find(image => image.src === cover)?.alt ?? title} /></a>
       <figcaption>{gallery.find(image => image.src === cover)?.alt ?? title}</figcaption>
     </figure>}
-    {project.id === "tremor-simulator" && <ParkinSims />}
+    {parkin && <ParkinSims />}
     {project.id === "robot-room" && <div class="project-proof-row" aria-label="Robot Room evidence at a glance"><div><strong>40</strong><span>study participants</span></div><div><strong>3</strong><span>independently controlled lift platforms</span></div><div><strong>3-part</strong><span>printed load-bearing bracket redesign</span></div></div>}
     <div class="detail-layout">
       <aside class="detail-aside">
