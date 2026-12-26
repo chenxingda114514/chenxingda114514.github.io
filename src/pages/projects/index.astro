@@ -87,7 +87,7 @@ const preview = (project: typeof projects[number]) => project.data.cover ?? proj
               <span class="node-index">{project.data.sequence ? "Build " + project.data.sequence : project.data.facets.type[0] || "Project"}</span>
               <span class="node-title">{project.data.title}</span>
               {(project.data.timeLabel || project.data.facets.type[0] !== project.data.status) && <span class="project-state">{project.data.timeLabel ?? project.data.status}</span>}
-              {!preview(project) && !illustrated.has(project.id) && <span>{project.data.summary}</span>}
+              <span class="node-summary">{project.data.summary}</span>
               <span class="node-open">View project ↗</span>
             </span>
           </a>
@@ -328,4 +328,5 @@ const preview = (project: typeof projects[number]) => project.data.cover ?? proj
   .node-actions a,.node-track .node-actions .evidence-toggle{flex:1 1 auto;width:auto;min-height:44px;padding:10px 12px;font:700 14px var(--sans);text-align:center}
   .node-actions a{background:var(--signal-alt);border:1px solid var(--ink);border-top:0;color:var(--ink);text-decoration:none;display:grid;place-items:center}
   .node-actions a:hover{background:var(--ink);color:white}
+.node-summary{font:15px/1.45 var(--sans);color:#383c33}
 </style>

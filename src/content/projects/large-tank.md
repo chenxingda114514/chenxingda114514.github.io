@@ -1,6 +1,6 @@
 ---
 title: Large Tank Model
-summary: A second personal print project that began using part separation to fit a larger model onto the print bed.
+summary: A larger 3D-printed tank built in separate pieces so it could fit on the print bed.
 status: Completed
 startDate: "2021"
 sequence: 2

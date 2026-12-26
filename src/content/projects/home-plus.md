@@ -1,6 +1,6 @@
 ---
 title: Home+
-summary: Hardware development for a mobile table with a robot arm and articulated lamp in a domestic setting.
+summary: A mobile side table with a robotic arm and an articulated lamp. I added an angle sensor at the arm joint so the controller could correct its position after the gearbox.
 status: Ongoing
 interests: [Human-robot interaction, Domestic robotics, Feedback control]
 role: Hardware integration, output-side angle sensing, Arduino control, power and wiring improvements, and a removable printed cable cover.

@@ -1,6 +1,6 @@
 ---
 title: PowerWheel Electric Bicycle Conversion
-summary: A senior design project exploring an affordable, lower-barrier way to add electric assistance to an existing bicycle.
+summary: An e-bike conversion prototype that presses a motorized roller against the rear tire. Our team explored whether it could add assistance with fewer changes to the bicycle.
 status: Completed
 startDate: 2024-01
 endDate: 2024-05

@@ -1,6 +1,6 @@
 ---
 title: Modular sEMG Wearable Mount
-summary: A reusable mounting system that organizes 128 surface EMG sensors into body-region groups.
+summary: Clip-on mounts keep 128 muscle sensors organized by body region. Flexible straps let researchers handle a whole group of sensors together.
 status: Completed
 interests: [Wearable interfaces, Human-centered engineering, Digital fabrication]
 role: Designed modular PLA sensor holders and TPU straps with a shared interface in SolidWorks; printed and iterated prototypes.

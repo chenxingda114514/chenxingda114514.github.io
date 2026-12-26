@@ -1,6 +1,6 @@
 ---
 title: TensiChrome
-summary: A published design-space study of mechanochromic interfaces using hologram films.
+summary: A published study exploring how holographic films can change appearance when deformed, and how that effect might be used in physical interfaces.
 status: Completed
 timeLabel: Project date pending · published 2026
 facets:

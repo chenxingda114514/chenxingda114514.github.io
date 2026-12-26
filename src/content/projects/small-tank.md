@@ -1,6 +1,6 @@
 ---
 title: First Small Tank Model
-summary: An early 3D printing project that exposed the support and cleanup costs of printing complex shapes directly.
+summary: My first 3D-printed tank model taught me how overhangs, support material and cleanup can shape a design.
 status: Completed
 startDate: "2021"
 sequence: 1

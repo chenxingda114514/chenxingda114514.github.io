@@ -6,14 +6,13 @@ import RoomSketch from "../components/RoomSketch.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 const projects = await getCollection("projects");
 const byId = (id: string) => projects.find(p => p.id === id)!;
-const room = byId("robot-room");
 const work = [
-  ["study-bunny","Social robotics","How do you teach a plush rabbit to hop?","I built seven joints into a toy rabbit. When it kept tipping over, I used a keyframe editor to change how its front and hind legs moved together."],
-  ["home-plus","Control","Where should I measure the motion?","Gearbox play meant the motor command couldn’t tell me the arm’s final angle. I put an encoder on the output shaft and used that measurement to correct the joint."],
-  ["semg-wearable-mount","Wearable sensing","How do you keep 128 sensors in order?","I designed holders that snap onto flexible straps. Researchers could group sensors by body region and keep each group together between sessions."],
-  ["powerwheel","Mechanical design","What would make an e-bike conversion easier to install?","I led a five-person team exploring a friction drive. We tested roller surfaces and chose a rear mount to limit the effect on steering."],
-  ["tremor-simulator","Wearable haptics","How can you tug on a finger while still letting it bend?","I proposed moving five servo modules from a glove to the wrist. I built a cable mechanism that varies the pull while spring-loaded reels take up slack as the fingers move."],
-  ["steel-bead-loader","Fabrication","How do you line up 96 openings at once?","I measured an 8 × 12 tube array and iterated on a printed tool for loading steel beads. Several labs adopted the tool."]
+  ["study-bunny","Learning companion","A plush rabbit that responds during homework","My teammate built the iPad learning interface. I fitted seven moving joints inside the rabbit and timed the leg movements so it could hop forward on a table."],
+  ["home-plus","Domestic robotics","A side table with a robotic arm","The arm could miss its target even when the motor reached its commanded angle. I added a sensor at the joint so the controller could correct the arm’s actual position."],
+  ["semg-wearable-mount","Wearable sensing","A mounting system for 128 muscle sensors","Fitting sensors individually makes them hard to keep in order. I designed holders that snap onto flexible straps, so a group of sensors stays together when the strap comes off."],
+  ["powerwheel","Electric mobility","An add-on motor for an ordinary bicycle","Our team tried driving the rear tire with a small roller so riders could keep the bike’s chain drive. I led the team and tested roller materials and mounting layouts."],
+  ["tremor-simulator","Wearable haptics","A wearable that adds a pulsing tug to the fingers","We wanted designers to feel how repeated pulls affect everyday tasks like using a spoon. I put the motors at the wrist and designed a cable system that leaves the palm and fingertips free."],
+  ["steel-bead-loader","Lab tooling","A tool for loading steel beads into 96 tubes","I measured the tube array and designed a printed loading tool around it. I refined the design through testing, and several labs adopted it."]
 ];
 const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].map(byId);
 ---
@@ -22,29 +21,29 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
     <section class="opening">
       <div class="identity">
         <p class="stamp">Xingda Chen / Cornell University</p>
-        <h1>I build robots.<br/><em>Then I study how people use them.</em></h1>
-        <p>At Cornell, I built the lifts beneath three moving platforms in Robot Room. I helped run a study with 40 people to understand when they’d rearrange the room.</p>
+        <h1>I build robots for everyday tasks.<br/><em>Then I study how people use them.</em></h1>
+        <p>In Robot Room, three sections of the floor rise to become tables or seats. I built the lifts and helped study how 40 people chose to rearrange the room. Try the layouts in the model.</p>
         <div class="actions"><a class="solid" href="#selected-work">Inside Robot Room ↓</a><a href="#research">Research interests ↓</a></div>
       </div>
       <RoomSketch compact />
     </section>
     <section class="story" id="selected-work">
       <a class="prototype" href="/projects/robot-room/">
-        <img src={room.data.cover} alt={room.data.gallery[0].alt}/>
-        <span>Robot Room · Architectural Robotics Lab ↗</span>
+        <img src="/media/robot-room/shared-seat.webp" alt="Two people sit back to back on the middle platform, each facing their own raised table." width="1440" height="810" loading="lazy"/>
+        <span>One shared bench, two separate tables. Explore Robot Room ↗</span>
       </a>
-      <div><p class="stamp">Cornell University / Robot Room</p><h2>Why leave the room as it is?</h2><p>A height log can tell us that a platform stayed still. But what would moving it involve? Imagine clearing a table, interrupting a task or asking someone else to move.</p>
+      <div><p class="stamp">Cornell University / Robot Room</p><h2>When do people decide to move the furniture?</h2><p>A height log can tell us that a platform stayed still. But what would moving it involve? Imagine clearing a table, interrupting a task or asking someone else to move.</p>
       <p>I added sensors to measure platform height. I interviewed participants and compared their explanations with the height logs to understand why they chose a particular configuration.</p>
       <div class="actions"><a href="/projects/robot-room/#my-contribution">My role & lift design ↗</a><a href="/media/robot-room/robot-room-study-overview.html">Study presentation ↗</a></div></div>
     </section>
     <section id="capabilities" class="block">
       <div class="bar"><h2>Selected work</h2><a href="/projects/">All {projects.length} projects ↗</a></div>
-      {work.map(([id,area,question,answer],i)=>{
+      {work.map(([id,area,question,answer])=>{
         const {cover,gallery,title}=byId(id).data;
         const photo=gallery.find(image=>image.src===cover) ?? (cover ? {src:cover,alt:title} : gallery[0]);
         return <article class="case">
         <div class="drawing">{photo ? <img src={photo.src} alt={photo.alt} loading="lazy"/> : <DesignSketch project={id}/>}</div>
-        <div class="case-name"><span class="stamp">0{i+2} / {area}</span>
+        <div class="case-name"><span class="stamp">{area}</span>
           <h3><a href={`/projects/${id}/`}>{byId(id).data.title}</a></h3>
         </div>
         <div><strong>{question}</strong><p>{answer}</p>
@@ -53,7 +52,7 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
       </article>})}
     </section>
     <section class="story vision" id="research">
-      <div><p class="stamp">Research interests / Fall 2027 PhD</p><h2>What happens when the walk ends?</h2></div>
+      <div><p class="stamp">Research interests / Fall 2027 PhD</p><h2>How can wearable robots help beyond walking?</h2></div>
       <div><p>I want to develop powered exoskeletons for everyday movement. A device that helps someone walk also has to work when they climb stairs, sit down or change pace.</p>
       <p>I’m interested in how springs and motors can share the work of ankle assistance. When should a mechanism return stored energy, and when should a controller get out of the way?</p>
       <p>I’d like to measure energy use alongside effort, comfort and how people adapt to the device over time.</p>
@@ -89,7 +88,7 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
 .opening,.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:6%;padding-block:clamp(34px,5vw,74px)}
 .identity .stamp{display:inline-block;background:var(--signal-alt);padding:6px 10px}.home h1,.home h2,.home h3{font-weight:800;letter-spacing:-.055em;line-height:1.04;margin:0}.home h1{font-size:clamp(46px,5vw,74px);text-wrap:balance;margin:20px 0 24px}.home em{color:var(--accent);font-style:normal}.home h2{font-size:clamp(32px,3.5vw,52px)}.home h3{font-size:clamp(22px,2vw,30px);margin-top:9px}
 .actions,.bar{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}.actions{margin-top:22px}.actions a,.bar a{font-size:15px;font-weight:700;border-bottom:2px solid;padding-block:7px}.actions .solid{background:var(--ink);color:white;padding:14px 18px;border:0}.actions a:hover,.bar a:hover,.builds a:hover{color:var(--accent)}.actions .solid:hover,.path a:hover{background:var(--signal-alt);color:var(--ink)}
-.prototype{display:grid;gap:12px;font-weight:700}.prototype img{width:100%;border:2px solid}.prototype:hover{color:var(--accent)}.story h2+p{margin-top:22px}
+.prototype{display:grid;gap:12px;font-weight:700}.prototype img{width:100%;height:auto;border:2px solid}.prototype:hover{color:var(--accent)}.story h2+p{margin-top:22px}
 .case p{font-size:16px}
 .story,.block{border-top:2px solid;padding-block:clamp(36px,5vw,72px)}.story{align-items:start}.story h2{margin-top:12px}.vision{background:var(--ink);color:var(--paper);padding-inline:5%}.vision h2{color:var(--signal-alt)}.bar{justify-content:space-between;margin-bottom:28px}.case{display:grid;grid-template-columns:17% 27% 1fr 32px;gap:3%;align-items:center;padding:24px 8px;border-top:1px solid var(--line)}.case strong{font-size:18px}.case p{margin-top:6px}.case b{font-size:26px}.case:hover{background:#fffdf6;box-shadow:inset 4px 0 var(--signal)}.case:hover h3{color:var(--accent)}
 .path,.builds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.path a{display:grid;gap:20px;border:1px solid;padding:20px}.path strong{font-size:21px;line-height:1.25}.builds{grid-template-columns:repeat(4,1fr);margin-top:24px}.builds img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#e5e3db;margin-bottom:10px}.builds a{font-weight:700}.home a:active{transform:translateY(2px)}

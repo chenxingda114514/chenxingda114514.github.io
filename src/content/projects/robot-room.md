@@ -1,6 +1,6 @@
 ---
 title: Robot Room
-summary: A full-scale, reconfigurable domestic environment that uses lift platforms to support different everyday routines.
+summary: Three motorized platforms rise from the floor to form tables or seats. We built a full-scale room to study when people choose to rearrange it.
 status: Completed
 interests: [Human-robot interaction, Adaptive environments, Participatory design]
 role: Mechanical design and fabrication; sensing and control integration; co-designed and conducted the user study; video, interview, and interaction-log analysis.
