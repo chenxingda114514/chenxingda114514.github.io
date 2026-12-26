@@ -3,7 +3,7 @@ const ticks = Array.from({length:33},(_,i)=>5*i-80);
 ---
 <section class="joint" id="joint-demo" aria-labelledby="joint-question">
   <div class="dial">
-    <svg viewBox="0 0 460 326" role="img" aria-label="A dashed line shows the target. The solid arm shows the joint angle. The orange pin moves through the free space in a slot when direction reverses.">
+    <svg viewBox="-14 0 488 326" role="img" aria-label="A dashed line shows the target. The solid arm shows the joint angle. The orange pin moves through the free space in a slot when direction reverses.">
       <path d="M33 262a197 197 0 0 1 394 0" stroke="#888d80" stroke-width="1" fill="none"/>
       {ticks.map(a=><g transform={`rotate(${a} 230 262)`}>
         <path d={a%20===0?"M230 65v18":"M230 65v8"} stroke={a===0?"#bc3419":"#202421"} stroke-width={a%20===0?3:1}/>
@@ -30,16 +30,39 @@ const ticks = Array.from({length:33},(_,i)=>5*i-80);
       <span>Joint <b data-angle>22°</b></span>
       <span>Offset <b data-error>12°</b></span>
     </div>
+    <div class="plot" hidden>
+      <div class="keys"><span>Joint angle</span><span>– – Target</span></div>
+      <svg viewBox="-42 -4 451 132" role="img" aria-label="Last four seconds of target and joint angles in degrees">
+        <g stroke="#bcbeb1" fill="none">
+          <path d="M0 2V122 M100 2V122 M200 2V122 M300 2V122 M400 2V122" stroke-dasharray="3 4"/>
+          <path d="M0 18.8H400 M0 105.2H400"/>
+          <path d="M0 62H400" stroke="#919688"/>
+        </g>
+        {[-60,0,60].map(a=><text x="-6" y={62-a*.72} text-anchor="end" dominant-baseline="middle" fill="#495349">{a}°</text>)}
+        <polyline data-trace fill="none" stroke="#164e48" stroke-width="3" stroke-linejoin="round"/>
+        <path data-goal fill="none" stroke="#b53016" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+        <circle data-dot r="4.5" fill="#164e48" stroke="#fffdf6" stroke-width="1.5"/>
+      </svg>
+      <div class="keys"><span>−4 s</span><span>−2 s</span><span>Now</span></div>
+    </div>
   </div>
   <div class="controls">
     <span class="eyebrow">Home+ / Backlash</span>
-    <h2 id="joint-question">The motor moved.<br/>Did the arm?</h2>
-    <p>Drag along the dial, then reverse slowly. The orange pin crosses the gap before it pushes the arm back.</p>
+    <h2 id="joint-question"><span>The motor moved.<br/>Did the arm?</span><span hidden>Tune the joint</span></h2>
+    <p class="tip">Drag along the dial, then reverse slowly. The orange pin crosses the gap before it pushes the arm back.</p>
     <label for="aim">Target angle</label>
     <input id="aim" type="range" min="-60" max="60" value="34" step="1"/>
     <div class="modes" role="group" aria-label="Feedback location">
       <button aria-pressed="true" data-mode="motor">Motor only</button>
       <button aria-pressed="false" data-mode="joint">Joint feedback</button>
+      <button aria-pressed="false" data-mode="pid">Tune PID</button>
+    </div>
+    <div class="tuner" hidden>
+      {[[ "Kp", "Correction",48,24 ],["Ki","Accumulated error",24,9],["Kd","Damping",14,5]].map(([key,name,max,value])=>
+        <label><span>{key} · {name}</span><output>{value}</output>
+          <input type="range" min="0" max={max} value={value} step="1" aria-label={String(key)}/>
+        </label>)}
+      <div class="modes"><button data-reset>Reset gains</button></div>
     </div>
     <p class="result" role="status">The motor reached its target. The joint stopped short.</p>
     <small>Illustrative angles with exaggerated play. I added an encoder at the output shaft on Home+ to measure the joint directly.</small>
@@ -53,8 +76,75 @@ const ticks = Array.from({length:33},(_,i)=>5*i-80);
   // Pin-in-slot analogy in equivalent joint degrees. Ignore inertia and loads.
   const halfGap=12;
   let angle=22, pin=34, feedback=false;
+  const tuner=root.querySelector<HTMLElement>(".tuner")!;
+  const plot=root.querySelector<HTMLElement>(".plot")!;
+  const gains=Array.from(tuner.querySelectorAll("input"));
+  const tip=root.querySelector<HTMLElement>(".tip")!;
+  const note=root.querySelector("small")!;
+  const initial=[tip.textContent,note.textContent];
+  let pid=false, frame=0;
+  let velocity=0, integral=0, previousTime=0, remainder=0, steps=0;
+  let visible=true;
+  const history: [number,number][]=[];
+  const goal=plot.querySelector("[data-goal]")!;
+  const trace=plot.querySelector("[data-trace]")!;
+  const dot=plot.querySelector("circle")!;
+  const y=(a:number)=>(62-a*.72).toFixed(1);
+  function sample(target:number){
+    history.push([target,angle]);
+    if(history.length>201)history.shift();
+    const start=400-2*(history.length-1);
+    goal.setAttribute("d","M"+history.map(([t],i)=>[start+i*2,y(t)].join(" ")).join(" L"));
+    trace.setAttribute("points",history.map(([,a],i)=>[start+i*2,y(a)].join(",")).join(" "));
+    dot.setAttribute("cx","400");
+    dot.setAttribute("cy",y(angle));
+  }
+  function tick(now:number){
+    // Fixed 5 ms simulation steps, with a bounded catch-up after idle frames.
+    if(previousTime)remainder+=Math.min(0.08,(now-previousTime)/1000);
+    previousTime=now;
+    const target=aim.valueAsNumber;
+    const [kp,ki,kd]=gains.map(g=>g.valueAsNumber);
+    const dt=.005;
+    while(remainder>=dt){
+      remainder-=dt;
+      const error=target-angle;
+      // Unit inertia, centering spring, damping and derivative on measurement.
+      if(!ki)integral=0;
+      else if(Math.abs(angle)<80 || angle*error<0)
+        integral=Math.max(-240,Math.min(240,integral+ki*error*dt));
+      velocity+=(kp*error+integral-(kd+1.5)*velocity-3*angle)*dt;
+      angle+=velocity*dt;
+      if(Math.abs(angle)>80){angle=Math.sign(angle)*80;velocity=0}
+      if(++steps%4===0)sample(target);
+    }
+    pin=angle;
+    render(target);
+    frame=requestAnimationFrame(tick);
+  }
+  function syncLoop(){
+    cancelAnimationFrame(frame);
+    previousTime=0;
+    if(pid&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    syncLoop();
+  }).observe(root);
+  document.addEventListener("visibilitychange",syncLoop);
+  function readGains(){
+    gains.forEach(g=>g.previousElementSibling!.textContent=g.value);
+    if(!gains[1].valueAsNumber)integral=0;
+  }
+  tuner.addEventListener("input",readGains);
+  tuner.querySelector("[data-reset]")!.addEventListener("click",()=>{
+    gains.forEach(g=>g.value=g.defaultValue);
+    integral=0;
+    readGains();
+  });
   function update(){
     const target=aim.valueAsNumber;
+    if(pid){render(target);return}
     const previous=angle;
     if(feedback){
       // Ideal settled state after the controller takes up the slack.
@@ -64,18 +154,21 @@ const ticks = Array.from({length:33},(_,i)=>5*i-80);
       pin=target;
       angle=Math.max(pin-halfGap,Math.min(angle,pin+halfGap));
     }
-    for(const [key,a] of Object.entries({joint:angle,mark:target,pin})){
-      root.querySelector('[data-'+key+']')!.setAttribute("transform",`rotate(${a} 230 262)`);
-    }
-    for(const [key,a] of Object.entries({angle,target,error:Math.abs(angle-target)})){
-      root.querySelector('[data-'+key+']')!.textContent=a+"°";
-    }
-    aim.setAttribute("aria-valuetext",target+" degrees, joint "+angle+" degrees");
+    render(target);
     const message=feedback?"With ideal feedback, the motor takes up the slack until the joint reaches the target.":
       angle===target?"The arm and target line up. Reverse direction to feel the play.":
       angle===previous?"The pin moved inside the gap. The arm stayed still.":
       "The pin is pushing the arm. The joint follows with an offset.";
     if(result.textContent!==message)result.textContent=message;
+  }
+  function render(target:number){
+    for(const [key,a] of Object.entries({joint:angle,mark:target,pin})){
+      root.querySelector('[data-'+key+']')!.setAttribute("transform",`rotate(${a} 230 262)`);
+    }
+    for(const [key,a] of Object.entries({angle,target,error:Math.abs(angle-target)})){
+      root.querySelector('[data-'+key+']')!.textContent=(pid?a.toFixed(1):a)+"°";
+    }
+    aim.setAttribute("aria-valuetext",target+" degrees, joint "+angle.toFixed(1)+" degrees");
   }
   aim.addEventListener("input",update);
   const dial=root.querySelector("svg")!;
@@ -98,10 +191,29 @@ const ticks = Array.from({length:33},(_,i)=>5*i-80);
   });
   modes.forEach(button=>button.addEventListener("click",()=>{
     if(button.getAttribute("aria-pressed")==="true")return;
+    cancelAnimationFrame(frame);
+    if(pid)angle=Math.round(angle);
+    pid=button.dataset.mode==="pid";
+    tuner.hidden=plot.hidden=!pid;
+    root.querySelectorAll<HTMLElement>("#joint-question span").forEach((el,i)=>el.hidden=pid!==Boolean(i));
+    root.querySelector(".eyebrow")!.textContent=pid?"Home+ / PID control":"Home+ / Backlash";
+    root.classList.toggle("tuning",pid);
+    tip.textContent=pid?"Drag the red target around the dial. Change direction mid-swing or adjust the gains as the arm follows.":initial[0];
+    note.textContent=pid?"This simplified model isolates PID control with a spring load and no backlash. Gains and angles are illustrative.":initial[1];
+    if(pid){
+      velocity=integral=remainder=steps=0;
+      history.length=0;
+      sample(aim.valueAsNumber);
+      result.textContent="Live · Last 4 seconds. Try lowering Kd to see more overshoot.";
+    }
+    syncLoop();
     feedback=button.dataset.mode==="joint";
     modes.forEach(other=>other.setAttribute("aria-pressed",String(other===button)));
     update();
   }));
+  if(new URLSearchParams(location.search).get("mode")==="pid"){
+    root.querySelector<HTMLButtonElement>('[data-mode="pid"]')!.click();
+  }
 </script>
 <style>
   .joint{display:grid;grid-template-columns:1.1fr 1fr;border:2px solid var(--ink);background:#e8e6dc}
@@ -123,4 +235,26 @@ const ticks = Array.from({length:33},(_,i)=>5*i-80);
   .controls .result{min-height:3em;color:var(--signal-alt);font-size:16px}
   small{display:block;font-size:14px;line-height:1.55;color:#d4d5cd}
   @media(max-width:800px){.joint{grid-template-columns:1fr}.dial{padding:12px}svg{max-height:34svh}.controls{padding:20px}.controls h2{font-size:27px}.controls p{font-size:15px;margin-block:10px}.readings{padding-top:6px}.modes button{font-size:13px}}
+  .tuner{margin-top:16px}
+  .tuner label{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .tuner input{grid-column:1/-1;height:32px;margin-bottom:6px}
+  output,.tuner [data-replay]{color:var(--signal-alt)}
+  button:hover{border-color:var(--signal-alt)}
+  .plot{margin-top:16px}
+  .plot .keys:last-child{padding:0 2% 0 9.3%}
+  .plot svg{touch-action:auto;cursor:auto;overflow:visible}
+  .keys{display:flex;justify-content:space-between;font:13px var(--mono)}
+  .keys:first-child{color:#164e48}.keys:first-child span:last-child{color:#a83216}
+  .tuning .result{min-height:0;margin-bottom:12px}
+  .tuning [data-mark]{cursor:grab}
+  .tuning [data-pin]{display:none}
+  .tuning #joint-question{font-size:26px}
+  @media(max-width:800px){
+    .tuning .dial{position:sticky;top:0;background:#e8e6dc;z-index:1;grid-template-columns:1fr 1fr;align-items:center;gap:10px}
+    .tuning .readings{grid-row:2;grid-column:1/-1;padding-top:3px}
+    .tuning .readings b{font-size:16px}
+    .tuning .plot{margin:0}.tuning .plot text{display:none}.tuning .plot svg{width:110%;margin-left:-10%}.tuning .plot .keys:last-child{padding-left:0}.keys{font-size:10px}
+    .tuning .dial svg{max-height:18svh}
+    .tuning input,.tuning button{scroll-margin-top:calc(18svh + 85px)}
+  }
 </style>
