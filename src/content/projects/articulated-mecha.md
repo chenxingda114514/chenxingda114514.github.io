@@ -22,6 +22,9 @@ tools:
   - SketchUp
   - Dremel 3D20
   - Ultimaker Cura
+card:
+  src: /media/mecha/cad-overview.png
+  alt: CAD assembly of the articulated mecha.
 cover: /media/mecha/4fa34db4a46cd00b0f10504f1334110e.jpg
 gallery:
   - src: /media/mecha/4fa34db4a46cd00b0f10504f1334110e.jpg

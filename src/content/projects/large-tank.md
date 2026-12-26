@@ -22,6 +22,9 @@ tools:
   - SketchUp
   - Dremel 3D20
   - Ultimaker Cura
+card:
+  src: /media/large-tank/e01a72f6c9599b06f4e6259d3e9375ca.jpg
+  alt: Overhead view of the finished model on wood.
 cover: /media/large-tank/64344aeb9055967380d1118d080f4a57.jpg
 gallery:
   - src: /media/large-tank/64344aeb9055967380d1118d080f4a57.jpg

@@ -25,7 +25,7 @@ const orderedGroups = [...groups.entries()].sort(([a], [b]) => {
   return b.localeCompare(a);
 });
 const illustrated = new Set(["home-plus","semg-wearable-mount","powerwheel","lumi","study-bunny","steel-bead-loader","tensichrome","diabeticat"]);
-const preview = (project: typeof projects[number]) => project.data.cover ?? project.data.gallery[0]?.src;
+const preview = (project: typeof projects[number]) => project.data.card?.src ?? project.data.cover ?? project.data.gallery[0]?.src;
 ---
 
 <BaseLayout title="Projects — Xingda Chen" description="Explore a research and engineering portfolio as a filterable project timeline.">
@@ -80,7 +80,7 @@ const preview = (project: typeof projects[number]) => project.data.cover ?? proj
             data-facets={JSON.stringify({ ...project.data.facets, tool: project.data.tools, interest: project.data.interests, status: [project.data.status] })}
             data-year={timelineDate(project)?.slice(0, 4) ?? ""} data-date={(timelineDate(project) ?? "") + (project.data.season === "autumn" ? "-10" : project.data.season === "summer" ? "-07" : "")} data-sequence={project.data.sequence ?? ""}>
             {(preview(project) || illustrated.has(project.id)) && <span class="project-visual">
-              {preview(project) ? <img src={preview(project)} alt={project.data.gallery.find(image => image.src === preview(project))?.alt ?? project.data.title} loading="lazy"/> :
+              {preview(project) ? <img src={preview(project)} alt={project.data.card?.alt ?? project.data.gallery.find(image => image.src === preview(project))?.alt ?? project.data.title} loading="lazy"/> :
                 <DesignSketch project={project.id}/>}
             </span>}
             <span class="project-label">
@@ -98,7 +98,7 @@ const preview = (project: typeof projects[number]) => project.data.cover ?? proj
       </div>
       <div class="evidence-stack">
         {entries.map((project) => <article class:list={["evidence-panel", {"text-only": !preview(project)}]} id={`evidence-${project.id}`} data-evidence-for={project.id} hidden>
-          {preview(project) && <img class="evidence-image" src={preview(project)} alt={project.data.gallery.find(image => image.src === preview(project))?.alt ?? project.data.title} loading="lazy" />}
+          {preview(project) && <img class="evidence-image" src={preview(project)} alt={project.data.card?.alt ?? project.data.gallery.find(image => image.src === preview(project))?.alt ?? project.data.title} loading="lazy" />}
           <div class="evidence-copy">
             <div class="evidence-topline"><span class="eyebrow">{project.data.timeLabel ?? project.data.startDate ?? project.data.endDate ?? "DATE TO CONFIRM"}{project.data.sequence ? ` · PRINT PROJECT ${String(project.data.sequence).padStart(2, "0")}` : ""}</span><span class:list={["status-pill", project.data.status.toLowerCase().replaceAll(" ", "-")]}>{project.data.status}</span></div>
             <h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3><p class="evidence-summary">{project.data.summary}</p>

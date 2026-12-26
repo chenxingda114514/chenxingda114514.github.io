@@ -21,6 +21,9 @@ tools:
   - SketchUp
   - Dremel 3D20
   - Ultimaker Cura
+card:
+  src: /media/type99a/cad-overview.png
+  alt: CAD assembly of the Type 99A tank.
 cover: /media/type99a/5d459db73bae4b081859399eb81ab5ab.jpg
 gallery:
   - src: /media/type99a/5d459db73bae4b081859399eb81ab5ab.jpg

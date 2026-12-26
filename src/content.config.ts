@@ -27,6 +27,7 @@ const projects = defineCollection({
     }).default({}),
     tags: z.array(z.string()).default([]),
     tools: z.array(z.string()).default([]),
+    card: z.object({ src: z.string(), alt: z.string() }).optional(),
     cover: z.string().optional(),
     gallery: z.array(z.object({ src: z.string(), alt: z.string() })).default([]),
     videoEmbed: z.string().url().optional(),

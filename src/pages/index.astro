@@ -42,7 +42,7 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
       <div class="bar"><h2>Selected work</h2><a href="/projects/">All {projects.length} projects ↗</a></div>
       {work.map(([id,area,question,answer])=>{
         const {cover,gallery,title}=byId(id).data;
-        const photo=gallery.find(image=>image.src===cover) ?? (cover ? {src:cover,alt:title} : gallery[0]);
+        const photo=byId(id).data.card ?? gallery.find(image=>image.src===cover) ?? (cover ? {src:cover,alt:title} : gallery[0]);
         return <article class="case">
         <div class="drawing">{photo ? <img src={photo.src} alt={photo.alt} loading="lazy"/> : <DesignSketch project={id}/>}</div>
         <div class="case-name"><span class="stamp">{area}</span>
@@ -76,7 +76,7 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
     <section class="block" id="personal-builds">
       <div class="bar"><h2>Things I make for fun</h2><a href="/projects/?type=Personal+fabrication">All personal builds ↗</a></div>
       <p class="short">I grew up loving Transformers. When I sketch a mecha, I still find myself working out where the joints go, how the armor clears them and which way each piece should sit on the print bed.</p>
-      <div class="builds">{builds.map(p=><a href={`/projects/${p.id}/`}><img loading="lazy" src={p.data.cover ?? p.data.gallery[0].src} alt={p.data.gallery.find(image => image.src === p.data.cover)?.alt ?? p.data.title}/>{p.data.title} ↗</a>)}</div>
+      <div class="builds">{builds.map(p=><a href={`/projects/${p.id}/`}><img loading="lazy" src={p.data.card?.src ?? p.data.cover ?? p.data.gallery[0].src} alt={p.data.card?.alt ?? p.data.gallery.find(image => image.src === p.data.cover)?.alt ?? p.data.title}/>{p.data.title} ↗</a>)}</div>
     </section>
     <section class="story" id="contact">
       <div><p class="stamp">About & contact</p><h2>Xingda Chen</h2><div class="actions"><a class="solid" href="https://www.linkedin.com/in/xingda-chen-aa20b23b2">Connect on LinkedIn ↗</a></div></div>
@@ -128,5 +128,15 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
 .case .play:hover{background:var(--ink);color:var(--paper)}
 .case:focus-within h3{color:var(--accent)}
 .drawing img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#e7e5dc}
+
+  .drawing img[src$="bicycle.webp"]{background:white;padding:5%;box-sizing:border-box}
+  .drawing img:is([src$="bun.webp"],[src$="clips.webp"]){object-fit:cover}
+  .drawing img[src$="profile.webp"]{background:#191e22}
+  .drawing:has(img[src$="wrist.jpg"]){aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#e7e5dc}
+  .drawing img[src$="wrist.jpg"]{width:75%;aspect-ratio:3/4;transform:rotate(-90deg);object-fit:contain}
+  .builds img{aspect-ratio:4/3}
+  .builds img[src*="/small-tank/"]{object-fit:cover;object-position:center 35%}
+  .builds img[src$="cad-overview.png"]{background:#dcdad6}
+  .builds img[src*="/large-tank/"]{object-fit:cover}
 </style>
 

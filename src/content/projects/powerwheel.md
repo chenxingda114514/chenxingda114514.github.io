@@ -1,6 +1,9 @@
 ---
 title: PowerWheel Electric Bicycle Conversion
 summary: An e-bike conversion prototype that presses a motorized roller against the rear tire. Our team explored whether it could add assistance with fewer changes to the bicycle.
+card:
+  src: /media/powerwheel/bicycle.webp
+  alt: CAD view of the drive module above the rear tire of a bicycle.
 cover: /media/powerwheel/stand.webp
 gallery:
   - src: /media/powerwheel/stand.webp
