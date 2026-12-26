@@ -34,11 +34,11 @@ gallery:
     alt: "An overhead view against a wooden surface showing the gray and white finish."
 ---
 
-## From direct printing to part separation
+## Build a model bigger than the print bed
 
-This was my second 3D modeling and printing project. I used SketchUp, Ultimaker Cura, and a Dremel 3D20. Compared with my first tank, I began splitting the larger model into parts and finding flat faces that could sit on the print bed.
+For the next tank model I separated parts so a larger assembly could fit on the same printer. This was where I began planning the print and the assembly together.
 
-At this stage, part separation mainly solved the problem of fitting geometry onto the printer. Assembly logic, tolerances, and connections were not yet treated as one system, so the model still needed support removal, glue, filler, and sanding. The photos preserve those seams and finishing steps as part of the process.
+I worked in SketchUp and sliced the parts in Ultimaker Cura for a Dremel 3D20. The split solved the size problem, but the pieces still needed support removal, glue, filler and sanding.
 
 ## A transition project
 

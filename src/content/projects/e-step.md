@@ -11,4 +11,6 @@ tags: []
 tools: []
 ---
 
-Project details are pending confirmation.
+## Concept record
+
+E-step is recorded as an early concept. The available materials do not describe its intended use, my role or whether a prototype was built.

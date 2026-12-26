@@ -29,11 +29,11 @@ gallery:
     alt: "The same model resting in my palm for scale."
 ---
 
-## First lessons in FDM printing
+## The print finished. The work did not.
 
-This was my first 3D modeling and printing project. I modeled a small tank in SketchUp and printed it on a Dremel 3D20 using Ultimaker Cura. The design kept many suspended and intricate features, so the print relied on substantial support.
+My first tank model exposed a problem I had missed in CAD. Complex overhangs meant more support material and more cleanup. The build taught me to consider how a surface would sit on the print bed before deciding how to model it.
 
-Removing support from the hull, barrel, and other overhanging details made cleanup difficult and affected the surface. The project became a practical starting point for learning that a shape that works in CAD may still be difficult to manufacture as one piece.
+I modeled it in SketchUp and used Ultimaker Cura to prepare it for a Dremel 3D20. Cleaning up supports around the hull and barrel affected the surfaces I wanted to keep clean.
 
 ## What changed afterward
 

@@ -32,9 +32,11 @@ tools:
   - Bluetooth Low Energy
 ---
 
-## The study prototype
+## From a squeeze to a result on screen
 
-LUMI is a two-handle research prototype for exploring whether brief tasks can help older adults understand aspects of their everyday physical and cognitive performance. The study used eight tasks, including grip strength and grip control, light-based reaction tasks, memory tasks, and an upper-body control task.
+Could older adults make sense of results from short physical and cognitive tasks? We built two sensor-equipped handles for a study with 10 older adults. I made the grip-force sensing and connected the handles to the task software so participants could see and discuss their results.
+
+The eight tasks included grip strength and control, light-based reaction, memory and upper-body control. The handles sent data to the software for display.
 
 ## My contribution
 

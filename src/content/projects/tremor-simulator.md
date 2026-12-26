@@ -27,6 +27,10 @@ tags: [ParkinSims, Parkinsonian tremor, Cable tensioning, Wearable haptics]
 tools: [Servo motors, Spring-loaded reels, 3D printing]
 ---
 
+## What changes when a spoon is harder to hold?
+
+We built ParkinSims so designers could experience repeated tugs on their fingers while using everyday objects. I moved the actuators to the wrist and designed the cable mechanism to leave the palm and fingertips free. The team tested the wearable with 12 healthy adults.
+
 ## Why I moved the motors to the wrist
 
 Our first sketch put five servos on a glove. That left little room on the hand and tied the layout to glove size. I proposed mounting the modules at the wrist and running a separate cable to each finger. A retractable reel on each line accommodates differences in hand length as well as changes in distance during a grasp.

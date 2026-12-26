@@ -40,9 +40,9 @@ gallery:
     alt: "Two annotated lift photos identify the actuators in red and height sensors in green. The control interface appears at right."
 ---
 
-## The system
+## When a table is part of the floor
 
-Robot Room explores how a full-scale domestic environment can be reconfigured for different everyday activities. Three floor-integrated lift platforms form adjustable surfaces such as tables and seating.
+Three sections of the floor rise independently to become seats or tables. I built the mechanisms beneath them. In a study with 40 people, we could compare the heights people chose with their explanations of why they moved a surface or left it in place.
 
 ## My contribution
 

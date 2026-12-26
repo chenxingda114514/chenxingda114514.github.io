@@ -39,9 +39,11 @@ gallery:
     alt: "Close view of the wheels and track along the side of the model."
 ---
 
-## A made-to-fit gift
+## Fine detail on a small printer
 
-I made this Type 99A model as a birthday gift. I could not find a ready-to-print model with the detail I wanted, so I rebuilt the tank in SketchUp and split the geometry into separate FDM-printable parts.
+I wanted a detailed birthday gift I could print on a desktop machine. I modeled the Type 99A in separate layers, printed the fine details flat and used magnets to make the turret removable and rotatable.
+
+I could not find a ready-to-print model with the detail I wanted, so I rebuilt it in SketchUp.
 
 ## A layered part strategy
 

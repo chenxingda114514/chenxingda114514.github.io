@@ -6,6 +6,7 @@ import RoomSketch from "../components/RoomSketch.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 const projects = await getCollection("projects");
 const byId = (id: string) => projects.find(p => p.id === id)!;
+const room = byId("robot-room");
 const work = [
   ["study-bunny","Learning companion","A plush rabbit that responds during homework","My teammate built the iPad learning interface. I fitted seven moving joints inside the rabbit and timed the leg movements so it could hop forward on a table."],
   ["home-plus","Domestic robotics","A side table with a robotic arm","The arm could miss its target even when the motor reached its commanded angle. I added a sensor at the joint so the controller could correct the arm’s actual position."],
@@ -29,8 +30,8 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
     </section>
     <section class="story" id="selected-work">
       <a class="prototype" href="/projects/robot-room/">
-        <img src="/media/robot-room/shared-seat.webp" alt="Two people sit back to back on the middle platform, each facing their own raised table." width="1440" height="810" loading="lazy"/>
-        <span>One shared bench, two separate tables. Explore Robot Room ↗</span>
+        <img src={room.data.cover} alt={room.data.gallery[0].alt}/>
+        <span>Robot Room · Architectural Robotics Lab ↗</span>
       </a>
       <div><p class="stamp">Cornell University / Robot Room</p><h2>When do people decide to move the furniture?</h2><p>A height log can tell us that a platform stayed still. But what would moving it involve? Imagine clearing a table, interrupting a task or asking someone else to move.</p>
       <p>I added sensors to measure platform height. I interviewed participants and compared their explanations with the height logs to understand why they chose a particular configuration.</p>

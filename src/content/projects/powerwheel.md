@@ -17,9 +17,11 @@ tags: [Arduino, C++, FDM 3D printing]
 tools: [Arduino, C++, 3D printing]
 ---
 
-## The system
+## Drive the tire without replacing the drivetrain
 
-PowerWheel explored a lower-cost way to add electric assistance to an existing bicycle, with the aim of reducing the installation barrier for people without engineering experience.
+Our five-person team explored adding electric assistance by pressing a motorized roller against the rear tire. I led the team and compared roller surfaces and mounting options. Rear mounting helped keep the drive away from the steering assembly.
+
+We wanted a conversion that someone without an engineering background could install, at a lower cost than the alternatives we considered.
 
 ## My role and engineering decisions
 

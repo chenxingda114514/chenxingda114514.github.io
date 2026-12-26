@@ -18,6 +18,10 @@ tags:
 externalUrl: https://doi.org/10.1145/3731459.3779338
 ---
 
+## Use a change in shape to make a visible change
+
+The study explored how deforming holographic film changes its appearance and how that effect could work in physical interfaces. I contributed technical support and helped design experiments.
+
 ## Publication
 
 **TensiChrome: A Design Space for Mechanochromic Interfaces Using Hologram Films** was published at TEI 2026. I am the third author and contributed technical support and to the experiment design.

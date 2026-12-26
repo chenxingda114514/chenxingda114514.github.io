@@ -30,9 +30,9 @@ tools:
   - Bambu Lab X1C
 ---
 
-## The problem
+## Mount the sensors in groups
 
-Preparing a 128-sensor surface EMG setup involved positioning and attaching many sensors one at a time. Keeping their order and location clear also mattered when the equipment was removed and prepared again.
+A 128-channel muscle-sensing setup leaves researchers with a lot of individual sensors to place and keep in order. I made clips that attach to flexible straps so researchers can position a group on the body and take it off together.
 
 ## The mounting system
 

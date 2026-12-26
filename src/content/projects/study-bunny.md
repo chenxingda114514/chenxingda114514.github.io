@@ -33,6 +33,10 @@ tags: [Bevel gears, Keyframe animation, Servo control]
 tools: [Fusion 360, Python, 3D printing]
 ---
 
+## A study companion inside a toy rabbit
+
+My teammate developed the iPad learning interface while I built a seven-joint mechanism inside a plush rabbit. One ear could lift to suggest listening. To make Bun hop forward on a tabletop, I built an editor that let me adjust when each pair of legs moved.
+
 ## The rabbit I almost left intact
 
 I bought a toy rabbit expecting it to respond to me. It could hop and wiggle its ears. When I finally brought myself to open the seams, I found a motor, a switch and a battery. I wanted to keep the shape and feel of the toy. That decision set the size of everything I could fit inside.

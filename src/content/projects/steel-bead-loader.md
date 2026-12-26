@@ -17,4 +17,8 @@ tags: [FDM 3D printing]
 tools: [3D printing]
 ---
 
-I developed a tool to load steel beads into an 8 × 12 tube array. The work involved measuring the setup, designing and printing the tool, then iterating it through testing. Multiple laboratories adopted the tool. A claimed 300% improvement has not been verified, so no speed metric is reported.
+## The jig starts with the tube array
+
+The target was a rack of 96 tubes in eight rows and twelve columns. I measured the rack, printed a loading tool to match it and revised the design through testing. Several labs adopted it. The interactive grid above shows why registration at the edges matters.
+
+The grid illustrates alignment. I do not have verified timing data for the physical tool.

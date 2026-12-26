@@ -52,9 +52,11 @@ gallery:
     alt: "Close view of the head and upper torso between the shoulder panels."
 ---
 
-## From sketch to assembly
+## Design the joints and armor together
 
-I began with hand sketches to define a broader, heavier silhouette, then rebuilt the proportions and structure in SketchUp. The model uses a reusable inner structure with separate armor modules rather than copying a reference model directly.
+I wanted a broader silhouette with armor that could come off without fixing the limbs in one pose. I sketched the proportions, built an articulated inner structure and split the armor into pieces I could orient on the print bed.
+
+I drew the initial proportions by hand and modeled the structure in SketchUp.
 
 ## Designing around FDM printing
 

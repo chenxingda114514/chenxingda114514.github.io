@@ -34,9 +34,11 @@ milestones:
     detail: Added output-side sensing and reworked the arm’s power and wiring.
 ---
 
-## The system
+## When the motor reaches its target but the arm misses
 
-Home+ combines a mobile side table with an articulated arm and lamp, exploring how domestic furniture might also manipulate objects. The prototype was already partly assembled when I joined; its arm did not work reliably and the servo system lacked useful position feedback.
+A geared motor can reach its commanded position while play in the gearbox leaves the arm at a different angle. On this robotic side table, I measured the angle after the gearbox so the controller could correct the joint itself.
+
+The table also has an articulated lamp. The arm was already partly assembled when I joined, but it lacked reliable position feedback.
 
 ## My contribution
 
