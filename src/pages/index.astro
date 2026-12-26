@@ -39,15 +39,18 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
     </section>
     <section id="capabilities" class="block">
       <div class="bar"><h2>Selected work</h2><a href="/projects/">All {projects.length} projects ↗</a></div>
-      {work.map(([id,area,question,answer],i)=><article class="case">
-        <div class="drawing">{id==="study-bunny" ? <img src={byId(id).data.cover} alt="Bun on the lab table" loading="lazy" style="width:100%;display:block;aspect-ratio:4/3;object-fit:cover"/> : <DesignSketch project={id}/>}</div>
+      {work.map(([id,area,question,answer],i)=>{
+        const {cover,gallery,title}=byId(id).data;
+        const photo=gallery.find(image=>image.src===cover) ?? (cover ? {src:cover,alt:title} : gallery[0]);
+        return <article class="case">
+        <div class="drawing">{photo ? <img src={photo.src} alt={photo.alt} loading="lazy"/> : <DesignSketch project={id}/>}</div>
         <div class="case-name"><span class="stamp">0{i+2} / {area}</span>
           <h3><a href={`/projects/${id}/`}>{byId(id).data.title}</a></h3>
         </div>
         <div><strong>{question}</strong><p>{answer}</p>
           {demos[id] && <a class="play" href={demos[id].href}>{demos[id].action} ↗</a>}
         </div><b aria-hidden="true">↗</b>
-      </article>)}
+      </article>})}
     </section>
     <section class="story vision" id="research">
       <div><p class="stamp">Research interests / Fall 2027 PhD</p><h2>What happens when the walk ends?</h2></div>
@@ -123,5 +126,6 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
 .case .play{position:relative;z-index:2;display:inline-block;font-weight:700;font-size:15px;background:var(--signal-alt);padding:10px 14px;margin-top:13px}
 .case .play:hover{background:var(--ink);color:var(--paper)}
 .case:focus-within h3{color:var(--accent)}
+.drawing img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#e7e5dc}
 </style>
 
