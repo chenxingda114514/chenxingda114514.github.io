@@ -8,6 +8,7 @@ const projects = await getCollection("projects");
 const byId = (id: string) => projects.find(p => p.id === id)!;
 const room = byId("robot-room");
 const work = [
+  ["sede","Engineering software","How do I reroute a conveyor after sealing the hull?","I built an offline 3D workbench for Space Engineers. I can cut through a ship, edit the parts inside and close the section with every armor plate still in place."],
   ["study-bunny","Learning companion","A plush rabbit that responds during homework","My teammate built the iPad learning interface. I fitted seven moving joints inside the rabbit and timed the leg movements so it could hop forward on a table."],
   ["home-plus","Domestic robotics","A side table with a robotic arm","The arm could miss its target even when the motor reached its commanded angle. I added a sensor at the joint so the controller could correct the arm’s actual position."],
   ["semg-wearable-mount","Wearable sensing","A mounting system for 128 muscle sensors","Fitting sensors individually makes them hard to keep in order. I designed holders that snap onto flexible straps, so a group of sensors stays together when the strap comes off."],

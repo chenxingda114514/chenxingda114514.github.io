@@ -5,6 +5,7 @@ import BunMotion from "../../components/BunMotion.astro";
 import JointPlay from "../../components/JointPlay.astro";
 import PowerWheel from "../../components/PowerWheel.astro";
 import BeadArray from "../../components/BeadArray.astro";
+import Sede from "../../components/Sede.astro";
 import ParkinSims from "../../components/ParkinSims.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
@@ -69,7 +70,8 @@ const facetGroups = [
         <h2>{concept[0]}</h2><p>{concept[1]}</p>
       </figcaption>
     </figure>}
-    {cover && !bun && !parkin && <figure class="full-view"><a class="cover-link" href={cover}><img class="detail-cover" src={cover} alt={gallery.find(image => image.src === cover)?.alt ?? title} /></a>
+    {project.id === "sede" && <Sede />}
+    {cover && !bun && !parkin && project.id !== "sede" && <figure class="full-view"><a class="cover-link" href={cover}><img class="detail-cover" src={cover} alt={gallery.find(image => image.src === cover)?.alt ?? title} /></a>
       <figcaption>{gallery.find(image => image.src === cover)?.alt ?? title}</figcaption>
     </figure>}
     {parkin && <ParkinSims />}

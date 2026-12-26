@@ -1,0 +1,111 @@
+---
+const repo = "https://github.com/dannychen301/SE-efficient-designing";
+const views = [
+  ["rearIso","Rear","The wing roots sit farther aft to leave room for the braking thrusters."],
+  ["top","Top","The orange chevrons climb in half-meter steps along the block grid."],
+  ["right","Side","The side view shows how the nose steps up to the cockpit and the fins rise above the hull."],
+  ["profile","Front","From the nose, you can see the paired fins and the width of the swept wings."]
+];
+const src = (id:string) => `/media/sede/${id}.webp`;
+---
+<div class="sede">
+  <nav aria-label="SEDE shortcuts">
+    <a href="#editing">Editing a hull ↓</a><a href="#kestrel">Compare K-27 views ↓</a>
+    <a href={repo}>GitHub ↗</a><a href={repo+"/releases/download/v0.2.0/SEDE-0.2-Stable-win-x64.zip"}>Windows x64 · ZIP ↓</a>
+  </nav>
+  <figure>
+    <a href={src("workspace")}><img width="1680" height="1000" src={src("workspace")} alt="The K-27 between the assembly tree and properties panel, with a pose timeline below."/></a>
+    <figcaption>SEDE 0.2 · Assembly tree, 3D viewport and pose timeline. <a href={src("workspace-zh")}>View the Chinese interface ↗</a></figcaption>
+  </figure>
+  <section id="editing">
+    <div class="split">
+      <div>
+        <span class="eyebrow">01 / Working by hand</span>
+        <h2>One pipe behind a sealed hull</h2>
+        <p>My test for every editing tool was simple. With AI switched off, would I still want to build an entire ship here with a mouse and keyboard?</p>
+        <p>Imagine spotting a better route for a conveyor just after fitting the last armor plate. I made section views editable so I can peel back the hull one cell at a time and drag out the new route. Hidden armor still occupies its cells. Close the section and the ship is intact, with the new pipe inside.</p>
+      </div>
+      <dl>
+        <dt>Delete on release</dt><dd>When identical plates fill the screen, I hold the right mouse button to preview the target. I release in place to delete or drag away to cancel.</dd>
+        <dt>Keep the same shortcut</dt><dd>If armor lives on <kbd>3</kbd>, it stays there across grid sizes. SEDE picks the matching size when available and preserves the assignment when there’s no match.</dd>
+        <dt>Look without losing the selection</dt><dd>I point at a wingtip and press <kbd>F</kbd> to focus. Over empty space, focus falls back to the selection or grid. A double middle-click frames the ship.</dd>
+        <dt>Build the other wing</dt><dd>I set mirror planes with <kbd>M</kbd> and toggle symmetry with <kbd>N</kbd> when I need to edit just one side.</dd>
+      </dl>
+    </div>
+    <div class="split">
+      <figure><a href={src("library")}><img loading="lazy" src={src("library")} alt="SEDE block library filtered by category and size"/></a><figcaption>Press G to find a block that fits the active grid.</figcaption></figure>
+      <figure><a href={src("terminal")}><img loading="lazy" src={src("terminal")} alt="Terminal showing installed functional blocks by grid"/></a><figcaption>Once the block is installed, I can find it by grid in the terminal.</figcaption></figure>
+    </div>
+  </section>
+  <section class="split">
+    <div><span class="eyebrow">02 / Mechanical design</span><h2>One assembly can span several grids</h2></div>
+    <div>
+      <p>I use Three.js to render the ship. SEDE reads block definitions, models and textures from the local game files and imports existing blueprints. That lets me work with the parts I’ll actually use in the game.</p>
+      <p>A rotor base and its head belong to different physical grids. I wanted to organize them as one mechanism while keeping the head free to turn. I separated the assembly tree from the physical grid structure, so I can pose the linked grids, record keyframes and check for collisions as I inspect the motion.</p>
+      <p>I save components and keyframes in <code>.sede.json</code> and export a game blueprint as <code>.sbc</code>. Some collision shapes are approximate, so I still check joint clearance and conveyor connections in the game.</p>
+    </div>
+  </section>
+  <section id="kestrel">
+    <span class="eyebrow">03 / Kestrel K-27</span>
+    <h2>From a concept sheet to 713 editable blocks</h2>
+    <p>I built an optional Model Context Protocol (MCP) interface to see whether an AI agent could hand me a ship I could keep editing. I gave it an AI-generated reference sheet. The agent chose each block, its position, orientation and color through SEDE.</p>
+    <div class="compare">
+      <figure><figcaption>01 / AI concept sheet</figcaption><a href={src("concept")}><img loading="lazy" src={src("concept")} alt="Kestrel reference sheet with plan, rear perspective and side views"/></a></figure>
+      <figure><figcaption>02 / SEDE viewport</figcaption>
+        <a id="model-photo" href={src("rearIso")}><img loading="lazy" src={src("rearIso")} alt={"K-27 rear view. "+views[0][2]}/></a>
+      </figure>
+    </div>
+    <div class="switch" aria-label="Kestrel model views" role="group">
+      {views.map(([id,label,note],i)=><a href={src(id)} data-note={note} aria-current={i===0?"true":"false"}>{label}</a>)}
+    </div>
+    <p id="observation" aria-live="polite">{views[0][2]}</p>
+    <p>After previewing the placement, the agent committed all 713 blocks in one batch, checked connections, thrust and collisions in SEDE, then exported the project and blueprint. I can take over at the scale of a single wingtip plate.</p>
+    <a href={repo+"/tree/main/examples/kestrel-k27"}>Explore the K-27 project and blueprint ↗</a>
+  </section>
+  <section class="split">
+    <div><span class="eyebrow">04 / Checking the design</span><h2>How far to stop from 100 m/s?</h2>
+      <p>About <strong>1.10 km</strong>, according to SEDE’s vacuum estimate for the 16.5 m Kestrel. I can rearrange its 30 ion thrusters and recalculate before I try the design in the game.</p>
+      <p>The calculation uses estimated empty mass, assumes sufficient power and counts ion thrust on the reference grid. Actual flight still needs an in-game test.</p></div>
+    <figure><a href={src("flight")}><img loading="lazy" src={src("flight")} alt="Kestrel vacuum thrust and braking calculations in the SEDE analysis panel"/></a><figcaption>Open the screenshot to inspect the thrust estimates ↗</figcaption></figure>
+  </section>
+</div>
+<script>
+  const photo = document.querySelector<HTMLAnchorElement>("#model-photo");
+  const note = document.querySelector("#observation");
+  const links = document.querySelectorAll<HTMLAnchorElement>(".sede .switch a");
+  if (photo && note) links.forEach(link => link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const img = photo.querySelector("img")!;
+    img.src = photo.href = link.href;
+    note.textContent = link.dataset.note!;
+    img.alt = "K-27 " + link.textContent + " view. " + note.textContent;
+    links.forEach(item => item.setAttribute("aria-current", String(item === link)));
+  }));
+</script>
+<style>
+.sede{font-size:clamp(16px,1.45vw,19px);line-height:1.55}
+nav,.switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+a{color:inherit;text-underline-offset:4px;font-weight:650}
+nav a,.switch a{border:1px solid;padding:10px 14px;text-decoration:none;font-size:16px}
+nav a:last-child,.switch [aria-current=true],nav a:hover,.switch a:hover{background:var(--signal-alt);color:var(--ink)}
+figure,dl,p{margin:0;min-width:0}
+img{width:100%;height:auto;display:block;cursor:zoom-in}
+figcaption{font:14px/1.5 var(--mono);padding-top:10px}
+section{border-block:1px solid var(--ink);padding:clamp(24px,4vw,52px) 0;scroll-margin-top:80px}
+section+section{border-top:none}
+figure+section{margin-top:30px}
+.split,.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,60px)}
+.split+.split{margin-top:36px}
+h2{font-size:clamp(30px,4vw,54px);line-height:1.06;letter-spacing:-.045em;margin:12px 0 24px;max-width:22ch}
+p{max-width:70ch;margin-bottom:18px}
+dt{font-weight:700;border-top:1px solid;padding:10px 0 4px}
+dd{margin:0 0 16px;font-size:16px}
+kbd{border:1px solid;padding:0 5px;background:white}
+.compare{background:#191e22;color:white;gap:1px;margin:28px 0 16px}
+.compare figure+figure{border-left:1px solid #555}
+.compare figcaption{padding:12px 16px;color:var(--signal-alt)}
+.compare img{aspect-ratio:3/2;object-fit:contain}
+#observation{border-left:5px solid var(--signal);padding-left:14px;font-weight:600}
+@media(max-width:740px){.split,.compare{grid-template-columns:1fr}.compare figure+figure{border:0;border-top:1px solid #555}.switch a{flex:1;text-align:center;padding:10px 5px}.switch{gap:4px}nav a{font-size:14px;padding:10px}}
+</style>
