@@ -130,10 +130,10 @@ const builds = ["articulated-mecha","type99a-tank","large-tank","small-tank"].ma
 .drawing img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#e7e5dc}
 
   .drawing img[src$="bicycle.webp"]{background:white;padding:5%;box-sizing:border-box}
-  .drawing img:is([src$="bun.webp"],[src$="clips.webp"]){object-fit:cover}
+  .drawing img[src$="bun.webp"]{object-fit:cover}
   .drawing img[src$="profile.webp"]{background:#191e22}
-  .drawing:has(img[src$="wrist.jpg"]){aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#e7e5dc}
-  .drawing img[src$="wrist.jpg"]{width:75%;aspect-ratio:3/4;transform:rotate(-90deg);object-fit:contain}
+  .drawing:has(img:is([src$="wrist.jpg"],[src$="bands.webp"])){aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#e7e5dc}
+  .drawing img:is([src$="wrist.jpg"],[src$="bands.webp"]){width:75%;aspect-ratio:3/4;transform:rotate(-90deg);object-fit:contain}
   .builds img{aspect-ratio:4/3}
   .builds img[src*="/small-tank/"]{object-fit:cover;object-position:center 35%}
   .builds img[src$="cad-overview.png"]{background:#dcdad6}

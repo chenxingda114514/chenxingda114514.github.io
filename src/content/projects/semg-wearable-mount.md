@@ -1,7 +1,7 @@
 ---
 title: Modular sEMG Wearable Mount
 summary: Clip-on mounts keep 128 muscle sensors organized by body region. Flexible straps let researchers handle a whole group of sensors together.
-cover: /media/semg-mount/clips.webp
+cover: /media/semg-mount/bands.webp
 gallery:
   - src: /media/semg-mount/clips.webp
     alt: "Each green clip holds one sensor. The black links let the row bend into a band."
